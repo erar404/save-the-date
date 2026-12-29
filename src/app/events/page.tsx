@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { AdminShell } from "@/components/AdminShell";
+import { requireViewer } from "@/lib/auth";
+import { formatDate } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "My events" };
+
+export default async function EventsPage() {
+  const viewer = await requireViewer();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("events")
+    .select("id, name, event_date, ink, status")
+    .is("archived_at", null)
+    .order("event_date");
+  if (error) throw new Error("Couldn't load events.");
+  if (data.length === 1 && !viewer.isWebAdmin) redirect(`/events/${data[0].id}`);
+
+  return (
+    <AdminShell viewer={viewer}>
+      <h1 className="text-3xl">My events</h1>
+      {data.length === 0 && <p className="mt-4">You aren&apos;t managing any events yet.</p>}
+      <ul className="mt-4">
+        {data.map((event) => (
+          <li key={event.id} className="flex items-center gap-3 border-b border-edge py-3">
+            <span data-ink={event.ink} aria-hidden className="size-4 shrink-0 rounded-sm border border-edge bg-event" />
+            <Link href={`/events/${event.id}`} className="link">{event.name}</Link>
+            <span className="hint ml-auto text-right">{formatDate(event.event_date)}, {event.status}</span>
+          </li>
+        ))}
+      </ul>
+    </AdminShell>
+  );
+}

@@ -12,6 +12,10 @@ cp .env.example .env.local   # then fill it in
 npm run dev
 ```
 
+`npm test` checks the helpers and runs the database rules in an in-memory Postgres.
+
+Sign-in needs the `SMTP_` settings. The first web admin is `FIRST_WEB_ADMIN_EMAIL`: enter it at `/signin` while no web admin exists.
+
 The design check page is at `/dev/styleguide` (development only).
 
 See `PRODUCT.md`, `DESIGN.md` and `docs/`.

@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+import { Poster } from "@/components/Poster";
+import { Status } from "@/components/Status";
+import { Colophon } from "@/components/ui";
+import { requireEnv } from "@/lib/env";
+import { formatDate, googleCalendarUrl, manilaToday } from "@/lib/format";
+import { photoUrl } from "@/lib/photos";
+import { getEventBySlug, getGuest } from "@/lib/public";
+import { Stub } from "./Stub";
+
+// The code in the address is the guest's key, so it must not leak through the referrer.
+export const metadata: Metadata = { title: "You're invited", referrer: "same-origin" };
+
+export default async function InvitationPage({ params }: PageProps<"/[slug]/[code]">) {
+  const { slug, code } = await params;
+  const event = await getEventBySlug(slug, `/${encodeURIComponent(code)}`);
+
+  if (event.status === "draft")
+    return <Status title="This invitation isn't ready yet">Check back with your host.</Status>;
+
+  const guest = await getGuest(event.id, code);
+  if (event.status === "cancelled")
+    return <Status title={`${event.name} has been cancelled`} ink={event.ink}>Contact your host with any questions.</Status>;
+
+  const today = manilaToday();
+  const closed =
+    today > event.event_date
+      ? "This event has passed."
+      : event.reply_by && today > event.reply_by
+        ? `Replies closed on ${formatDate(event.reply_by)}. Contact your host to make a change.`
+        : null;
+  const url = `${requireEnv("APP_URL")}/${slug}/${code}`;
+
+  return (
+    <main data-ink={event.ink} className="grid flex-1 bg-event text-on-event lg:grid-cols-[1fr_28rem]">
+      <div className="flex min-w-0 flex-col gap-10 p-6 sm:p-12">
+        <Poster
+          event={event}
+          photo={await photoUrl(event.photo_path)}
+          greeting={`Hi ${guest.name}, save the date.`}
+          action={<a href="#reply" className="btn justify-self-start border-current lg:hidden">Reply</a>}
+        />
+        <Colophon />
+      </div>
+      <div className="p-4 sm:p-8 lg:sticky lg:top-0 lg:max-h-dvh lg:self-start lg:overflow-y-auto">
+        <section id="reply" aria-label="Your reply" className="rounded-md bg-paper p-6 text-plum-ink">
+          {event.reply_by && !closed && <p className="hint mb-3">Please reply by {formatDate(event.reply_by)}.</p>}
+          <Stub
+            slug={slug}
+            code={code}
+            limit={guest.plus_one_limit}
+            initial={guest.reply}
+            closed={closed}
+            calendar={{ google: googleCalendarUrl(event, url), ics: `/${slug}/${code}/calendar.ics` }}
+          />
+        </section>
+      </div>
+    </main>
+  );
+}

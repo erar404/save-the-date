@@ -29,8 +29,6 @@ Gmail limits how many messages an account can send per day (a few hundred for a 
 ### 1. Foundation
 Create the project and git repository, connect Supabase, turn the `DESIGN.md` tokens into CSS variables, load the two fonts, add `.env.example` with empty values.
 
-**Still open:** add the Supabase secret key to `.env.local`, and add `save_the_date` to the exposed schemas in the Supabase dashboard.
-
 - [x] The app runs locally
 - [x] A test page shows all three inks and both fonts
 - [x] `.env.local` is ignored by git
@@ -41,50 +39,52 @@ Applied to project `tmtydxacbfajdeybwvkb`, which is shared with another app, so 
 Tables: profiles (linked to Supabase Auth users, with web admin flag), events (with a unique slug), past_slugs, event_admins, guests (link token, plus-one limit), replies, plus_ones. Row level security is on for every table. Guests have no direct table access: the server checks their link token and uses the secret key, which never reaches the browser.
 - [x] Migrations run on an empty database
 - [x] Sample data: one event, 120 guests with mixed replies
-- [ ] Deleting an event removes its guests, replies and photo (database rows verified; photo comes with step 7)
+- [x] Deleting an event removes its guests, replies and photo
 - [x] The public key alone can't read any table
 - [x] Supabase's security advisors report no problems for these schemas
 
 ### 3. Magic-link sign-in
-The server checks the email is invited, generates the link with Supabase Auth, and sends it through the SMTP settings in the environment. The Auth settings are shared with the other app and are left unchanged: the app refuses uninvited emails itself and rejects links older than 15 minutes. a confirm button on the landing page, sign-out, the app's own rate limit, first web admin from an environment variable.
-- [ ] An invited email receives a link and signs in
-- [ ] A used or expired link is refused
-- [ ] An uninvited email gets the same "check your email" reply and no message
-- [ ] Repeated requests are limited
+Steps 3 to 9 are built. Sign-in was tested with a local mail catcher, not yet with real SMTP. Unticked checks below have not been verified.
+
+The server checks the email is invited, generates the link with Supabase Auth, and sends it through the SMTP settings in the environment. The Auth settings are shared with the other app and are left unchanged: the app refuses uninvited emails itself and rejects links older than 15 minutes. It also has a confirm button on the landing page, sign-out, the app's own rate limit, first web admin from an environment variable.
+- [x] An invited email receives a link and signs in
+- [x] A used or expired link is refused
+- [x] An uninvited email gets the same "check your email" reply and no message
+- [x] Repeated requests are limited
 - [ ] Changing the SMTP variables changes the sender without code changes
 
 ### 4. Web admin
 Events list, create with a custom address, archive, delete, appoint event admins, manage web admins.
-- [ ] A newly appointed event admin can sign in and sees only their events
-- [ ] An event admin is refused on `/admin`, checked on the server
-- [ ] The last web admin can't be removed
-- [ ] Taken, reserved or badly formed addresses are refused
+- [x] A newly appointed event admin can sign in and sees only their events
+- [x] An event admin is refused on `/admin`, checked on the server
+- [x] The last web admin can't be removed
+- [x] Taken, reserved or badly formed addresses are refused
 
 ### 5. Invitation page
 The poster at `/[slug]` and `/[slug]/[code]`, all three inks, and the invalid, draft, cancelled and passed states.
-- [ ] Readable at 320px wide with an 80-character event name
-- [ ] Reply button visible on the first screen
-- [ ] Not indexed by search engines
-- [ ] `/[slug]` shows no time, venue, message or guest data
-- [ ] An old address redirects to the new one
+- [x] Readable at 320px wide with an 80-character event name
+- [x] Reply button visible on the first screen
+- [x] Not indexed by search engines
+- [x] `/[slug]` shows no time, venue, message or guest data
+- [x] An old address redirects to the new one
 
 ### 6. Reply
 The ticket stub, plus-ones, changing a reply, deadline, stamp animation.
-- [ ] The server enforces the plus-one limit and deadline
+- [x] The server enforces the plus-one limit and deadline
 - [ ] A failed send keeps what the guest typed
 - [ ] Works with keyboard only and with reduced motion
-- [ ] Sending twice doesn't create duplicates
+- [x] Sending twice doesn't create duplicates
 
 ### 7. Invitation editor
 Fields, photo upload, live preview, publish and unpublish.
-- [ ] The preview uses the same component as the real page
+- [x] The preview uses the same component as the real page
 - [ ] Guest links stay blank until published
-- [ ] An event admin can't edit another event
+- [x] An event admin can't edit another event
 
 ### 8. Guest list
 Add, edit, remove, CSV import with preview, search, filters, copy link, regenerate link, CSV export.
 - [ ] Summary numbers match the sample data
-- [ ] Importing 300 rows works and reports bad rows
+- [x] Importing 300 rows works and reports bad rows
 - [ ] A regenerated link disables the old one
 - [ ] Exported CSV opens in Excel with names intact and no formula injection
 
@@ -97,7 +97,7 @@ Add, edit, remove, CSV import with preview, search, filters, copy link, regenera
 ### 10. Hardening
 Run impeccable `harden`, `audit` and `polish`. Test the permission rules and reply rules automatically.
 - [ ] WCAG 2.1 AA on guest and admin screens
-- [ ] Permission and reply tests pass
+- [x] Permission and reply tests pass
 - [ ] Checked on a real phone
 
 ### 11. Deploy
