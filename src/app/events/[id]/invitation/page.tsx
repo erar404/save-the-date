@@ -1,7 +1,7 @@
 import { ActionForm } from "@/components/ActionForm";
 import { requireEvent } from "@/lib/auth";
 import { requireEnv } from "@/lib/env";
-import { photoUrl } from "@/lib/photos";
+import { photoUrl, photoUrls } from "@/lib/photos";
 import { setStatus } from "./actions";
 import { Editor } from "./Editor";
 
@@ -27,7 +27,7 @@ export default async function InvitationPage({ params }: PageProps<"/events/[id]
         )}
         <a className="link break-all" href={url} target="_blank" rel="noreferrer">{url}</a>
       </div>
-      <Editor key={event.slug} event={event} photo={await photoUrl(event.photo_path)} />
+      <Editor key={event.slug} event={event} photo={await photoUrl(event.photo_path)} decor={await photoUrls(event.decor_paths)} />
     </div>
   );
 }

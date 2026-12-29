@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { Notice } from "@/components/ui";
 import { readGuestCsv, type ImportRow } from "@/lib/format";
 import type { FormState, GuestRow } from "@/lib/types";
-import { addGuest, emailLink, importGuests, regenerateLink, removeGuest, updateGuest } from "./actions";
+import { addGuest, emailBatch, emailLink, importGuests, regenerateLink, removeGuest, updateGuest } from "./actions";
 
 const FILTERS = {
   All: () => true,
@@ -34,7 +34,7 @@ function GuestFields({ guest }: { guest?: GuestRow }) {
 }
 
 /** Two presses in the row, instead of a dialog. */
-function Confirmed({ label, question, run }: { label: string; question: string; run: () => Promise<FormState> }) {
+function Confirmed({ label, name, question, run }: { label: string; name?: string; question: string; run: () => Promise<FormState> }) {
   const [asking, setAsking] = useState(false);
   const [state, setState] = useState<FormState>({});
   const [pending, start] = useTransition();
@@ -55,61 +55,156 @@ function Confirmed({ label, question, run }: { label: string; question: string; 
           <button type="button" className="btn btn-secondary" onClick={() => setAsking(false)}>No</button>
         </>
       ) : (
-        <button type="button" className="link" onClick={() => { setState({}); setAsking(true); }}>{label}</button>
+        <button type="button" className="link" aria-label={name} onClick={() => { setState({}); setAsking(true); }}>{label}</button>
       )}
       <Notice {...state} />
     </span>
   );
 }
 
+/** On narrow screens each row stacks, and every cell names itself. */
+const CELL = "px-3 py-2 align-top max-md:grid max-md:grid-cols-[7rem_minmax(0,1fr)] max-md:gap-2 max-md:px-0 max-md:py-1 max-md:before:font-bold max-md:before:content-[attr(data-label)]";
+
 function Row({ eventId, guest, link, canEmail }: { eventId: string; guest: GuestRow; link: string; canEmail: boolean }) {
   const [copied, setCopied] = useState<FormState>({});
+  const [editing, setEditing] = useState(false);
   const status = !guest.reply ? "No reply" : guest.reply.attending ? "Coming" : "Not coming";
+  const names = guest.reply?.plusOnes ?? [];
 
   return (
-    <li className="grid gap-1 border-b border-edge py-3">
-      <div className="flex flex-wrap items-center gap-x-4">
-        <span className="min-w-0 font-bold break-words">{guest.name}</span>
-        <span className={guest.reply?.attending ? "font-bold text-success" : "text-soft-plum"}>{status}</span>
-        <button
-          type="button"
-          className="link ml-auto"
-          aria-label={`Copy link for ${guest.name}`}
-          onClick={() =>
-            navigator.clipboard.writeText(link).then(
-              () => setCopied({ ok: "Link copied." }),
-              () => setCopied({ error: `Couldn't copy. The link is ${link}` }),
-            )
-          }
-        >
-          Copy link
-        </button>
-      </div>
-      <Notice {...copied} />
-      {canEmail && guest.email && (
-        <div>
-          <Confirmed
-            label={`Email link to ${guest.email}`}
-            question={`Email ${guest.name} their link?`}
-            run={() => emailLink(eventId, guest.id)}
-          />
-        </div>
-      )}
-      {guest.reply && guest.reply.plusOnes.length > 0 && <p className="hint">With {guest.reply.plusOnes.join(", ")}</p>}
-      {guest.reply?.message && <p className="hint">&ldquo;{guest.reply.message}&rdquo;</p>}
-      <details>
-        <summary className="link">Edit<span className="sr-only"> {guest.name}</span></summary>
-        <div className="grid gap-4 py-3">
-          <ActionForm action={updateGuest.bind(null, eventId, guest.id)} submit="Save" resetOnOk={false}>
-            <GuestFields guest={guest} />
-          </ActionForm>
-          <div className="flex flex-wrap gap-x-6">
-            <Confirmed label="Make a new link" question="The old link will stop working. Continue?" run={() => regenerateLink(eventId, guest.id)} />
-            <Confirmed label="Remove guest" question={`Remove ${guest.name} and their reply?`} run={() => removeGuest(eventId, guest.id)} />
+    <>
+      <tr role="row" className="border-b border-edge max-md:block max-md:py-2">
+        <th role="rowheader" scope="row" className="px-3 py-2 text-left align-top break-words max-md:block max-md:px-0">
+          {guest.name}
+          {guest.email && <span className="hint block break-all">{guest.email}</span>}
+        </th>
+        <td role="cell" data-label="Reply" className={CELL}>
+          <div>
+            <span className={guest.reply?.attending ? "font-bold text-success" : "text-soft-plum"}>{status}</span>
+            {guest.reply?.message && <p className="hint break-words">&ldquo;{guest.reply.message}&rdquo;</p>}
           </div>
-        </div>
-      </details>
-    </li>
+        </td>
+        <td role="cell" data-label="Plus-ones" className={CELL}>
+          <div>
+            {names.length} of {guest.plus_one_limit}
+            {names.some(Boolean) && <p className="hint break-words">{names.map((n, i) => n || `guest ${i + 1}`).join(", ")}</p>}
+          </div>
+        </td>
+        <td role="cell" data-label="Emailed" className={CELL}>
+          <span className={guest.emailed_at ? "" : "text-soft-plum"}>
+            {guest.emailed_at
+              ? new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium" }).format(new Date(guest.emailed_at))
+              : "Not yet"}
+          </span>
+        </td>
+        <td role="cell" className="px-3 py-1 align-top max-md:block max-md:px-0">
+          <div className="flex flex-wrap items-center gap-x-4">
+            <button
+              type="button"
+              className="link"
+              aria-label={`Copy link for ${guest.name}`}
+              onClick={() =>
+                navigator.clipboard.writeText(link).then(
+                  () => setCopied({ ok: "Link copied." }),
+                  () => setCopied({ error: `Couldn't copy. The link is ${link}` }),
+                )
+              }
+            >
+              Copy link
+            </button>
+            {canEmail && guest.email && (
+              <Confirmed
+                label="Email link"
+                name={`Email link to ${guest.email}`}
+                question={`Email ${guest.name} their link?`}
+                run={() => emailLink(eventId, guest.id)}
+              />
+            )}
+            <button type="button" className="link" aria-expanded={editing} aria-label={`${editing ? "Close" : "Edit"} ${guest.name}`} onClick={() => setEditing(!editing)}>
+              {editing ? "Close" : "Edit"}
+            </button>
+          </div>
+          <Notice {...copied} />
+        </td>
+      </tr>
+      {editing && (
+        <tr role="row" className="border-b border-edge bg-mist max-md:block">
+          <td role="cell" colSpan={5} className="p-3 max-md:block">
+            <div className="grid gap-4">
+              <ActionForm action={updateGuest.bind(null, eventId, guest.id)} submit="Save" resetOnOk={false}>
+                <GuestFields guest={guest} />
+              </ActionForm>
+              <div className="flex flex-wrap gap-x-6">
+                <Confirmed label="Make a new link" question="The old link will stop working. Continue?" run={() => regenerateLink(eventId, guest.id)} />
+                <Confirmed label="Remove guest" question={`Remove ${guest.name} and their reply?`} run={() => removeGuest(eventId, guest.id)} />
+              </div>
+            </div>
+          </td>
+        </tr>
+      )}
+    </>
+  );
+}
+
+/** Emails everyone not yet sent their link, a few at a time so long lists don't time out. */
+function BulkEmail({ eventId, pending }: { eventId: string; pending: number }) {
+  const [asking, setAsking] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [state, setState] = useState<FormState>({});
+  const [failed, setFailed] = useState<string[]>([]);
+  const [sending, start] = useTransition();
+
+  const send = () =>
+    start(async () => {
+      setAsking(false);
+      setState({});
+      setFailed([]);
+      let sent = 0;
+      const skip: string[] = [];
+      const names: string[] = [];
+      try {
+        for (;;) {
+          setProgress(`Sending… ${sent} sent so far. Keep this page open.`);
+          const batch = await emailBatch(eventId, skip);
+          sent += batch.sent;
+          skip.push(...batch.failed.map((f) => f.id));
+          names.push(...batch.failed.map((f) => f.name));
+          setFailed([...names]);
+          const summary = `${sent} sent.${batch.remaining > 0 ? ` ${batch.remaining} still to send.` : ""}`;
+          if (batch.stopped) return setState({ error: `${summary} ${batch.stopped}` });
+          if (batch.remaining === 0) return setState({ ok: summary });
+        }
+      } catch {
+        setState({ error: `${sent} sent. Sending stopped. Press the button again to send the rest.` });
+      } finally {
+        setProgress("");
+      }
+    });
+
+  return (
+    <div className="grid gap-2">
+      {sending ? (
+        <p role="status" className="font-bold">{progress}</p>
+      ) : (
+        pending > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {asking ? (
+              <>
+                <span className="font-bold">Email {pending} {pending === 1 ? "guest" : "guests"} their link?</span>
+                <button type="button" className="btn btn-primary" onClick={send}>Send</button>
+                <button type="button" className="btn btn-secondary" onClick={() => setAsking(false)}>Cancel</button>
+              </>
+            ) : (
+              <button type="button" className="btn btn-secondary" onClick={() => setAsking(true)}>
+                Email everyone not yet sent ({pending})
+              </button>
+            )}
+          </div>
+        )
+      )}
+      <Notice {...state} />
+      {failed.length > 0 && <p className="text-error">Couldn&apos;t send to: {failed.join(", ")}. Check their addresses.</p>}
+    </div>
   );
 }
 
@@ -211,6 +306,8 @@ export function GuestList({ eventId, guests, base, published }: { eventId: strin
         <a className="link" href={`/events/${eventId}/export`}>Export CSV</a>
       </div>
 
+      {published && <BulkEmail eventId={eventId} pending={guests.filter((g) => g.email && !g.emailed_at).length} />}
+
       {guests.length > 0 && (
         <>
           <label className="field max-w-sm">
@@ -231,9 +328,22 @@ export function GuestList({ eventId, guests, base, published }: { eventId: strin
             ))}
           </div>
           {shown.length === 0 && <p>No guests match.</p>}
-          <ul>
-            {shown.map((g) => <Row key={g.id} eventId={eventId} guest={g} link={`${base}/${g.code}`} canEmail={published} />)}
-          </ul>
+          {shown.length > 0 && (
+            // Roles are spelled out because the stacked phone layout would otherwise drop them.
+            <table role="table" className="w-full border-collapse text-left max-md:block">
+              <caption className="sr-only">Guests</caption>
+              <thead role="rowgroup" className="max-md:sr-only">
+                <tr role="row" className="bg-mist">
+                  {["Guest", "Reply", "Plus-ones", "Emailed", "Actions"].map((heading) => (
+                    <th key={heading} role="columnheader" scope="col" className="px-3 py-2 text-[0.9375rem]">{heading}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody role="rowgroup" className="max-md:block">
+                {shown.map((g) => <Row key={g.id} eventId={eventId} guest={g} link={`${base}/${g.code}`} canEmail={published} />)}
+              </tbody>
+            </table>
+          )}
         </>
       )}
     </div>

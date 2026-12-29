@@ -89,7 +89,7 @@ Add, edit, remove, CSV import with preview, search, filters, copy link, regenera
 - [x] Exported CSV opens in Excel with names intact and no formula injection
 
 ### 9. Calendar and sharing
-`.ics` download and Google Calendar link. Optional: email a guest their link.
+`.ics` download and Google Calendar link. Optional: email a guest their link, one at a time or everyone not yet sent. Bulk sending goes in batches of 10, stops at `SMTP_DAILY_LIMIT` guest emails in 24 hours (default 400) or when the provider refuses, and resumes when the button is pressed again.
 - [x] Events with and without a time show the correct date in Asia/Manila
 - [x] If emailing is built, send failures are shown per guest
 - [x] Guest emails show the event title as the sender name

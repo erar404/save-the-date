@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
-
-const inks = ["marigold", "cobalt", "tomato"] as const;
+import { INKS as inks } from "@/lib/types";
 
 /** Development-only check of the inks and fonts. */
 export default function StyleGuide() {

@@ -3,10 +3,11 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { Poster } from "@/components/Poster";
 import { Notice } from "@/components/ui";
-import { INKS, type EventRow, type FormState } from "@/lib/types";
+import { FONTS, INKS, type EventRow, type Font, type FormState } from "@/lib/types";
 import { checkSlug, saveInvitation } from "./actions";
+import { Decorations } from "./Decorations";
 
-export function Editor({ event, photo }: { event: EventRow; photo: string | null }) {
+export function Editor({ event, photo, decor }: { event: EventRow; photo: string | null; decor: { path: string; url: string }[] }) {
   const [draft, setDraft] = useState({
     name: event.name,
     slug: event.slug,
@@ -16,6 +17,7 @@ export function Editor({ event, photo }: { event: EventRow; photo: string | null
     message: event.message ?? "",
     photo_alt: event.photo_alt ?? "",
     ink: event.ink,
+    font: event.font,
     reply_by: event.reply_by ?? "",
   });
   const [newPhoto, setNewPhoto] = useState<string | null>(null);
@@ -77,8 +79,9 @@ export function Editor({ event, photo }: { event: EventRow; photo: string | null
         ))}
       </div>
 
+      <div className={`${view === "edit" ? "grid" : "hidden"} content-start gap-6 lg:grid`}>
       <form
-        className={`${view === "edit" ? "grid" : "hidden"} content-start gap-4 lg:grid`}
+        className="grid content-start gap-4"
         onSubmit={(e) => {
           e.preventDefault();
           const data = new FormData(e.currentTarget);
@@ -119,7 +122,7 @@ export function Editor({ event, photo }: { event: EventRow; photo: string | null
           <input className="input" type="date" max={draft.event_date} {...field("reply_by")} />
         </label>
         <fieldset className="grid gap-2">
-          <legend className="text-[0.9375rem] font-bold">Ink</legend>
+          <legend className="text-[0.9375rem] font-bold">Theme</legend>
           <div className="flex flex-wrap gap-2">
             {INKS.map((ink) => (
               <label key={ink} data-ink={ink} className="flex min-h-12 items-center gap-2 rounded-pill border-2 border-plum-ink bg-event px-5 font-bold text-on-event capitalize">
@@ -129,8 +132,19 @@ export function Editor({ event, photo }: { event: EventRow; photo: string | null
             ))}
           </div>
         </fieldset>
+        <fieldset className="grid gap-2">
+          <legend className="text-[0.9375rem] font-bold">Lettering</legend>
+          <div className="flex flex-wrap gap-2">
+            {(Object.keys(FONTS) as Font[]).map((font) => (
+              <label key={font} data-font={font} className="flex min-h-12 items-center gap-2 rounded-pill border-2 border-plum-ink px-5">
+                <input type="radio" name="font" value={font} checked={draft.font === font} onChange={() => { setDraft((d) => ({ ...d, font })); setDirty(true); }} />
+                <span className="poster-type text-xl">{FONTS[font]}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <label className="field">
-          Photo (optional, JPEG, PNG or WebP up to 3 MB)
+          Main photo (optional, JPEG, PNG or WebP up to 3 MB)
           <input
             className="input"
             type="file"
@@ -162,10 +176,12 @@ export function Editor({ event, photo }: { event: EventRow; photo: string | null
         {dirty ? <p className="font-bold">You have unsaved changes.</p> : <Notice ok={state.ok} />}
         {state.error && <Notice error={state.error} />}
       </form>
+      <Decorations eventId={event.id} photos={decor} />
+      </div>
 
       <section aria-label="Preview" className={`${view === "preview" ? "block" : "hidden"} lg:block`}>
         <div data-ink={draft.ink} className="rounded-md bg-event p-6 text-on-event lg:sticky lg:top-4">
-          <Poster preview event={draft} photo={shownPhoto} greeting="Hi Sam, save the date." />
+          <Poster preview event={draft} photo={shownPhoto} decor={decor.map((d) => d.url)} greeting="Hi Sam, save the date." />
         </div>
       </section>
     </div>

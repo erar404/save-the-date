@@ -139,3 +139,11 @@ export function readGuestCsv(input: string): ImportRow[] {
     return { line, guest: { name, email, plus_one_limit: limit } };
   });
 }
+
+/** Why a send failed: the provider's sending limit, this one address, or the mail server itself. */
+export function mailFailure(error: unknown): "limit" | "recipient" | "server" {
+  const { code, response } = (error ?? {}) as { code?: string; response?: string };
+  if (/sending limit|rate limit|daily[^.]*(limit|quota)|too many (messages|emails|recipients|login)|\b[45]\.[47]\.[05]\b.*(limit|try again later)|5\.4\.5/i.test(response ?? ""))
+    return "limit";
+  return code === "EENVELOPE" ? "recipient" : "server";
+}

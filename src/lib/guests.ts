@@ -12,7 +12,7 @@ export async function loadGuests(supabase: Awaited<ReturnType<typeof createClien
   for (let from = 0; ; from += 1000) {
     const { data, error } = await supabase
       .from("guests")
-      .select("id, name, email, code, plus_one_limit, replies(attending, message, plus_ones(position, name))")
+      .select("id, name, email, code, plus_one_limit, emailed_at, replies(attending, message, plus_ones(position, name))")
       .eq("event_id", eventId)
       .order("name")
       .order("id")

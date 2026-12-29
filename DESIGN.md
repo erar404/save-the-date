@@ -109,7 +109,11 @@ Saturated printing inks on the guest side, a restrained plum-tinted neutral set 
 - **Plum Ink** (`plum-ink`): all text, primary buttons and the admin accent. It stands in for black everywhere.
 
 ### Secondary: the event inks
-Organizers pick one per event. Each comes with its text colour fixed.
+Organizers pick one per event, shown to them as the theme. Each comes with its text colour fixed, and the four newer ones add a flat printed trim.
+- **Forest** (#1d5a43): Paper text, checker trim.
+- **Night** (`plum-ink`): Paper text, dot trim.
+- **Blush** (#ffc4d2): Plum Ink text, stripe trim.
+- **Sky** (#bfe2f7): Plum Ink text, scallop trim.
 - **Marigold** (`marigold`): the default. Plum Ink text (10.1:1).
 - **Cobalt** (`cobalt`): Paper text (7.4:1).
 - **Tomato** (`tomato`): Paper text (5.1:1).
@@ -148,6 +152,9 @@ Organizers pick one per event. Each comes with its text colour fixed.
 
 **The Long Name Rule.** Event names wrap and step down in size. They are never truncated or allowed to overflow.
 
+### Organizer lettering
+The event name and date can use Gig poster (Bricolage Grotesque, default), Storybook serif (Young Serif), Tall headline (Anton) or Soft and round (Fredoka). Body text always stays Atkinson Hyperlegible Next. No script fonts.
+
 ## 4. Elevation
 
 The system is flat, like ink on card. Depth comes from the contrast between the event ink and the Paper stub, and from perforated tear lines. There are no shadows at rest. Only overlays that float above content (menus, dialogs) get a soft one.
@@ -180,6 +187,12 @@ The reply, attached to the invitation by a perforated line.
 
 ### Event Poster (signature component)
 Full-bleed event ink, huge event name, date, venue and the host's message. An optional photo is printed as its own block, never behind text. The stub must be reachable without hunting: a button on the first screen jumps to it.
+
+### Tear-off Stub (home page only)
+The tool's front door: a stub on a perforated line that bends and tears tooth by tooth when pulled, then falls away to show how it works. A button does the same without dragging. With reduced motion it swaps at once; without JavaScript the text is simply shown.
+
+### Decoration Photos
+Up to six snapshots with a Paper border, set slightly askew below the details. Never behind text, and left out of screen readers.
 
 ### Organizer Guest List
 A list, not a metrics dashboard. One plain sentence summarises it ("42 coming, including 11 plus-ones. 18 haven't replied."), followed by a table with reply filters. On phones each row stacks.

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import favicon from "../favicon.ico";
+import { eventFontVariables } from "@/lib/fonts";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${atkinson.variable} antialiased`}>
+    <html lang="en" className={`${bricolage.variable} ${atkinson.variable} ${eventFontVariables} antialiased`}>
       <body className="flex min-h-dvh flex-col">{children}</body>
     </html>
   );

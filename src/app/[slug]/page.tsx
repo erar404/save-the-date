@@ -19,12 +19,12 @@ export default async function PublicEventPage({ params }: PageProps<"/[slug]">) 
     return <Status title={`${event.name} has been cancelled`} ink={event.ink}>Contact your host with any questions.</Status>;
 
   // Only the name, date and photo. No time, venue, message or guest data.
-  const { name, event_date, photo_alt } = event;
+  const { name, event_date, photo_alt, font } = event;
   return (
     <main data-ink={event.ink} className="flex flex-1 flex-col justify-between gap-10 bg-event p-6 text-on-event sm:p-12">
       <Poster
         teaser
-        event={{ name, event_date, photo_alt }}
+        event={{ name, event_date, photo_alt, font }}
         photo={await photoUrl(event.photo_path)}
         action={<p className="max-w-[65ch] font-bold">To reply, open the personal link your host sent you.</p>}
       />

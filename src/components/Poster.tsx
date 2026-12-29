@@ -7,12 +7,14 @@ export type PosterEvent = {
   venue?: string | null;
   message?: string | null;
   photo_alt?: string | null;
+  font?: string;
 };
 
 /** The invitation. Shared by the guest pages and the editor preview. */
 export function Poster({
   event,
   photo,
+  decor = [],
   greeting,
   teaser = false,
   action,
@@ -20,6 +22,8 @@ export function Poster({
 }: {
   event: PosterEvent;
   photo?: string | null;
+  /** Extra snapshots. Purely decorative, so they have no descriptions. */
+  decor?: string[];
   greeting?: string;
   /** The public address shows only the name, date and photo. */
   teaser?: boolean;
@@ -33,13 +37,14 @@ export function Poster({
   const Title = preview ? "p" : "h1";
 
   return (
-    <div className="grid gap-5">
+    <div data-font={event.font ?? "poster"} className="grid gap-5">
+      <div className="trim" aria-hidden />
       {greeting && <p className="text-xl font-bold">{greeting}</p>}
-      <Title className={`font-display leading-[0.95] font-extrabold tracking-[-0.02em] text-balance [overflow-wrap:anywhere] ${size}`}>
+      <Title className={`poster-type leading-[0.95] text-balance [overflow-wrap:anywhere] ${size}`}>
         {event.name || "Your event"}
       </Title>
       <div>
-        <p className="font-display text-3xl font-bold">{event.event_date ? formatDate(event.event_date) : "Date to follow"}</p>
+        <p className="poster-type text-3xl">{event.event_date ? formatDate(event.event_date) : "Date to follow"}</p>
         {!teaser && (
           <p className="text-xl">
             {event.event_time || event.venue
@@ -54,6 +59,14 @@ export function Poster({
         // A signed, short-lived address, so next/image would have nothing stable to cache.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={photo} alt={event.photo_alt ?? ""} className="max-h-[70vh] w-full max-w-xl rounded-md object-cover" />
+      )}
+      {decor.length > 0 && (
+        <div className="decor">
+          {decor.map((src) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={src} src={src} alt="" loading="lazy" />
+          ))}
+        </div>
       )}
     </div>
   );

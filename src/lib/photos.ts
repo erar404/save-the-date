@@ -11,6 +11,12 @@ export async function photoUrl(path: string | null) {
   return data?.signedUrl ?? null;
 }
 
+export async function photoUrls(paths: string[]) {
+  if (paths.length === 0) return [];
+  const { data } = await createAdminClient().storage.from(PHOTO_BUCKET).createSignedUrls(paths, 3600);
+  return (data ?? []).flatMap((d) => (d.path && d.signedUrl ? [{ path: d.path, url: d.signedUrl }] : []));
+}
+
 /** Trusts the file's first bytes rather than its name or declared type. */
 export function imageType(bytes: Uint8Array) {
   const starts = (sig: number[], at = 0) => sig.every((b, i) => bytes[at + i] === b);

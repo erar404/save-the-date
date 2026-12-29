@@ -101,13 +101,14 @@ export async function setArchived(eventId: string, archived: boolean): Promise<F
 export async function deleteEvent(eventId: string, _: FormState, data: FormData): Promise<FormState> {
   await requireWebAdmin();
   const supabase = await createClient();
-  const { data: event } = await supabase.from("events").select("name, photo_path").eq("id", eventId).maybeSingle();
+  const { data: event } = await supabase.from("events").select("name, photo_path, decor_paths").eq("id", eventId).maybeSingle();
   if (!event) return { error: "That event no longer exists." };
   if (text(data, "confirm") !== event.name) return { error: "The name doesn't match." };
 
-  if (event.photo_path) {
-    const { error } = await createAdminClient().storage.from(PHOTO_BUCKET).remove([event.photo_path]);
-    if (error) return { error: "Couldn't delete the photo, so nothing was deleted. Try again." };
+  const files = [event.photo_path, ...event.decor_paths].filter((p): p is string => !!p);
+  if (files.length) {
+    const { error } = await createAdminClient().storage.from(PHOTO_BUCKET).remove(files);
+    if (error) return { error: "Couldn't delete the photos, so nothing was deleted. Try again." };
   }
   const { error } = await supabase.from("events").delete().eq("id", eventId);
   refresh();

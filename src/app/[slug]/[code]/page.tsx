@@ -4,7 +4,7 @@ import { Status } from "@/components/Status";
 import { Colophon } from "@/components/ui";
 import { requireEnv } from "@/lib/env";
 import { formatDate, googleCalendarUrl, manilaToday } from "@/lib/format";
-import { photoUrl } from "@/lib/photos";
+import { photoUrl, photoUrls } from "@/lib/photos";
 import { getEventBySlug, getGuest } from "@/lib/public";
 import { Stub } from "./Stub";
 
@@ -37,6 +37,7 @@ export default async function InvitationPage({ params }: PageProps<"/[slug]/[cod
         <Poster
           event={event}
           photo={await photoUrl(event.photo_path)}
+          decor={(await photoUrls(event.decor_paths)).map((p) => p.url)}
           greeting={`Hi ${guest.name}, save the date.`}
           action={<a href="#reply" className="btn justify-self-start border-current lg:hidden">Reply</a>}
         />

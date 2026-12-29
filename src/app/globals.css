@@ -11,6 +11,9 @@
   --color-marigold: #ffb81f;
   --color-cobalt: #2f3fc4;
   --color-tomato: #c2331f;
+  --color-forest: #1d5a43;
+  --color-blush: #ffc4d2;
+  --color-sky: #bfe2f7;
   --color-success: #1f6b45;
   --color-error: #a8231a;
 
@@ -39,6 +42,45 @@
 [data-ink="tomato"] {
   --event-ink: var(--color-tomato);
   --event-text: var(--color-paper);
+}
+[data-ink="forest"] {
+  --event-ink: var(--color-forest);
+  --event-text: var(--color-paper);
+}
+[data-ink="night"] {
+  --event-ink: var(--color-plum-ink);
+  --event-text: var(--color-paper);
+}
+[data-ink="blush"] {
+  --event-ink: var(--color-blush);
+  --event-text: var(--color-plum-ink);
+}
+[data-ink="sky"] {
+  --event-ink: var(--color-sky);
+  --event-text: var(--color-plum-ink);
+}
+
+/* The lettering used for the event name and date. */
+:root,
+[data-font="poster"] {
+  --poster-font: var(--font-bricolage);
+  --poster-weight: 800;
+  --poster-tracking: -0.02em;
+}
+[data-font="serif"] {
+  --poster-font: var(--font-young-serif);
+  --poster-weight: 400;
+  --poster-tracking: -0.01em;
+}
+[data-font="tall"] {
+  --poster-font: var(--font-anton);
+  --poster-weight: 400;
+  --poster-tracking: 0.005em;
+}
+[data-font="round"] {
+  --poster-font: var(--font-fredoka);
+  --poster-weight: 700;
+  --poster-tracking: -0.01em;
 }
 
 @layer base {
@@ -132,6 +174,107 @@
   }
   .perforation {
     border-top: 3px dashed var(--color-edge);
+  }
+  /* Home page: the stub sits over what it reveals, both in the same grid cell. */
+  .tear-button:focus-visible {
+    outline-color: var(--color-plum-ink);
+  }
+  .tear-stage {
+    display: grid;
+    min-height: 15rem;
+  }
+  .tear-stage > * {
+    grid-area: 1 / 1;
+  }
+  .tear-stub {
+    position: relative;
+    z-index: 1;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .tear-stub:active {
+    cursor: grabbing;
+  }
+  /* Once it has come away it must not block the text underneath. */
+  .tear-stub[data-free] {
+    pointer-events: none;
+  }
+  .tear-strip {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    overflow: hidden;
+    transform-origin: 0 0;
+  }
+  /* The holes along the top edge take the colour of the poster behind. */
+  .tear-face {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.75rem;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    background: radial-gradient(circle at 50% 0, var(--color-marigold) 6px, transparent 6.5px) 0 0 / 22px 8px repeat-x
+      var(--color-paper);
+    padding: 1.5rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tear-stub {
+      cursor: default;
+      touch-action: auto;
+    }
+  }
+  .poster-type {
+    font-family: var(--poster-font), system-ui, sans-serif;
+    font-weight: var(--poster-weight);
+    letter-spacing: var(--poster-tracking);
+  }
+  /* A flat printed band along the top of the newer themes. */
+  .trim {
+    display: none;
+    height: 16px;
+  }
+  [data-ink="forest"] .trim {
+    display: block;
+    background: repeating-conic-gradient(currentColor 0 25%, transparent 0 50%) 0 0 / 16px 16px;
+  }
+  [data-ink="night"] .trim {
+    display: block;
+    background: radial-gradient(circle, currentColor 4px, transparent 4.5px) 0 0 / 24px 16px;
+  }
+  [data-ink="blush"] .trim {
+    display: block;
+    background: repeating-linear-gradient(-45deg, currentColor 0 7px, transparent 7px 16px);
+  }
+  [data-ink="sky"] .trim {
+    display: block;
+    background: radial-gradient(circle at 50% 0, currentColor 12px, transparent 12.5px) 0 0 / 26px 16px;
+  }
+  /* Snapshots pinned a little askew, clear of the text. */
+  .decor {
+    columns: 3 7rem;
+    column-gap: 1rem;
+    max-width: 42rem;
+    padding: 0.5rem;
+  }
+  .decor img {
+    width: 100%;
+    /* Holds the frame open until the photo arrives, then its own shape takes over. */
+    aspect-ratio: auto 4 / 3;
+    margin-bottom: 1rem;
+    break-inside: avoid;
+    border: 6px solid var(--color-paper);
+    border-radius: var(--radius-sm);
+    rotate: -2.5deg;
+  }
+  .decor img:nth-child(even) {
+    rotate: 2deg;
+  }
+  .decor img:nth-child(3n) {
+    rotate: -1deg;
   }
   .stamp {
     display: inline-block;
