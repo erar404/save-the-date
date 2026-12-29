@@ -3,7 +3,9 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireEvent } from "@/lib/auth";
-import { normalizeEmail, readGuestCsv } from "@/lib/format";
+import { requireEnv } from "@/lib/env";
+import { formatDate, normalizeEmail, readGuestCsv } from "@/lib/format";
+import { sendMail } from "@/lib/mail";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { FormState } from "@/lib/types";
 
@@ -62,6 +64,36 @@ export async function regenerateLink(eventId: string, guestId: string): Promise<
   const { error } = await supabase.from("guests").update({ code }).eq("id", guestId).eq("event_id", eventId);
   refresh(eventId);
   return error ? { error: "Couldn't make a new link." } : { ok: "New link made. The old one no longer works." };
+}
+
+export async function emailLink(eventId: string, guestId: string): Promise<FormState> {
+  const { supabase, event } = await requireEvent(eventId);
+  // A draft link shows nothing about the event, so there is nothing to send yet.
+  if (event.status !== "published") return { error: "Publish the invitation before emailing links." };
+  const { data: guest } = await supabase
+    .from("guests")
+    .select("name, email, code")
+    .eq("id", guestId)
+    .eq("event_id", eventId)
+    .maybeSingle();
+  if (!guest?.email) return { error: "This guest has no email address." };
+  try {
+    await sendMail({
+      from: event.name,
+      to: guest.email,
+      subject: `You're invited: ${event.name}`,
+      text: [
+        `Hi ${guest.name},`,
+        `You're invited to ${event.name} on ${formatDate(event.event_date)}.`,
+        `See the invitation and reply here:\n${requireEnv("APP_URL")}/${event.slug}/${guest.code}`,
+        "This link is just for you, so please don't forward it.",
+      ].join("\n\n"),
+    });
+  } catch (error) {
+    console.error("Guest email failed", error);
+    return { error: "The email didn't send. Try again, or copy the link instead." };
+  }
+  return { ok: `Sent to ${guest.email}.` };
 }
 
 export async function importGuests(eventId: string, csv: string): Promise<FormState> {

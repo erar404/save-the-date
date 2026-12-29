@@ -20,7 +20,7 @@ The Supabase MCP server is configured in `.mcp.json` for project `tmtydxacbfajde
 | Supabase MCP authenticated (`claude /mcp` in a regular terminal) | 1 |
 | A Vercel account | 11 |
 
-Put secrets in `.env.local` locally and in Vercel's environment variables when deployed. Email needs `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM` (for Gmail: `smtp.gmail.com`, port 465). `SMTP_FROM` is the sender address only. The sender name is the event's title on event emails, and "Save the Date" on emails that belong to no single event, such as sign-in links. The name is passed to Nodemailer as a separate field, never pasted into the address string. `APP_URL` sets the site address used in links. Never commit them or paste them into chat.
+Put secrets in `.env.local` locally and in Vercel's environment variables when deployed. Email needs `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM` (for Gmail: `smtp.gmail.com`, port 465). `SMTP_FROM` is optional and is the sender address only; it defaults to `SMTP_USER`. The sender name is the event's title on event emails, and "Save the Date" on emails that belong to no single event, such as sign-in links. The name is passed to Nodemailer as a separate field, never pasted into the address string. `APP_URL` sets the site address used in links. Never commit them or paste them into chat.
 
 Gmail limits how many messages an account can send per day (a few hundred for a personal account, more for Workspace). Sign-in links are well within it; check the current limit before relying on step 9.
 
@@ -86,13 +86,13 @@ Add, edit, remove, CSV import with preview, search, filters, copy link, regenera
 - [x] Summary numbers match the sample data
 - [x] Importing 300 rows works and reports bad rows
 - [x] A regenerated link disables the old one
-- [ ] Exported CSV opens in Excel with names intact and no formula injection
+- [x] Exported CSV opens in Excel with names intact and no formula injection
 
 ### 9. Calendar and sharing
 `.ics` download and Google Calendar link. Optional: email a guest their link.
 - [x] Events with and without a time show the correct date in Asia/Manila
-- [ ] If emailing is built, send failures are shown per guest
-- [ ] Guest emails show the event title as the sender name
+- [x] If emailing is built, send failures are shown per guest
+- [x] Guest emails show the event title as the sender name
 
 ### 10. Hardening
 Run impeccable `harden`, `audit` and `polish`. Test the permission rules and reply rules automatically.
@@ -102,7 +102,7 @@ Run impeccable `harden`, `audit` and `polish`. Test the permission rules and rep
 
 ### 11. Deploy
 Preview deployment first, then production when you approve it.
-- [ ] Environment variables set in Vercel
-- [ ] Sign-in and one full reply work on the preview URL
+- [x] Environment variables set in Vercel
+- [ ] Sign-in and one full reply work on the live URL (https://save-the-date-erar.vercel.app)
 
 Step 9's email option can be dropped without affecting the others.

@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { Notice } from "@/components/ui";
 import { readGuestCsv, type ImportRow } from "@/lib/format";
 import type { FormState, GuestRow } from "@/lib/types";
-import { addGuest, importGuests, regenerateLink, removeGuest, updateGuest } from "./actions";
+import { addGuest, emailLink, importGuests, regenerateLink, removeGuest, updateGuest } from "./actions";
 
 const FILTERS = {
   All: () => true,
@@ -62,7 +62,7 @@ function Confirmed({ label, question, run }: { label: string; question: string; 
   );
 }
 
-function Row({ eventId, guest, link }: { eventId: string; guest: GuestRow; link: string }) {
+function Row({ eventId, guest, link, canEmail }: { eventId: string; guest: GuestRow; link: string; canEmail: boolean }) {
   const [copied, setCopied] = useState<FormState>({});
   const status = !guest.reply ? "No reply" : guest.reply.attending ? "Coming" : "Not coming";
 
@@ -86,6 +86,15 @@ function Row({ eventId, guest, link }: { eventId: string; guest: GuestRow; link:
         </button>
       </div>
       <Notice {...copied} />
+      {canEmail && guest.email && (
+        <div>
+          <Confirmed
+            label={`Email link to ${guest.email}`}
+            question={`Email ${guest.name} their link?`}
+            run={() => emailLink(eventId, guest.id)}
+          />
+        </div>
+      )}
       {guest.reply && guest.reply.plusOnes.length > 0 && <p className="hint">With {guest.reply.plusOnes.join(", ")}</p>}
       {guest.reply?.message && <p className="hint">&ldquo;{guest.reply.message}&rdquo;</p>}
       <details>
@@ -169,7 +178,7 @@ function Importer({ eventId, existing }: { eventId: string; existing: GuestRow[]
   );
 }
 
-export function GuestList({ eventId, guests, base }: { eventId: string; guests: GuestRow[]; base: string }) {
+export function GuestList({ eventId, guests, base, published }: { eventId: string; guests: GuestRow[]; base: string; published: boolean }) {
   const [filter, setFilter] = useState<keyof typeof FILTERS>("All");
   const [search, setSearch] = useState("");
   const coming = guests.filter(FILTERS.Coming);
@@ -223,7 +232,7 @@ export function GuestList({ eventId, guests, base }: { eventId: string; guests: 
           </div>
           {shown.length === 0 && <p>No guests match.</p>}
           <ul>
-            {shown.map((g) => <Row key={g.id} eventId={eventId} guest={g} link={`${base}/${g.code}`} />)}
+            {shown.map((g) => <Row key={g.id} eventId={eventId} guest={g} link={`${base}/${g.code}`} canEmail={published} />)}
           </ul>
         </>
       )}

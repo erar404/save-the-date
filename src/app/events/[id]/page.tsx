@@ -8,5 +8,5 @@ export default async function GuestsPage({ params }: PageProps<"/events/[id]">) 
   const { supabase, event } = await requireEvent(id);
   const guests = await loadGuests(supabase, id);
 
-  return <GuestList eventId={id} guests={guests} base={`${requireEnv("APP_URL")}/${event.slug}`} />;
+  return <GuestList eventId={id} guests={guests} base={`${requireEnv("APP_URL")}/${event.slug}`} published={event.status === "published"} />;
 }
