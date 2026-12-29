@@ -4,6 +4,8 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireEvent } from "@/lib/auth";
 import { isDate, slugError } from "@/lib/format";
+import { isPlaceId } from "@/lib/maps";
+import { THEMES } from "@/lib/themes";
 import { imageType, MAX_PHOTO_BYTES, PHOTO_BUCKET } from "@/lib/photos";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { FONTS, INKS, MAX_DECOR, type FormState, type Ink } from "@/lib/types";
@@ -33,8 +35,8 @@ export async function checkSlug(eventId: string, slug: string): Promise<FormStat
 export async function saveInvitation(eventId: string, _: FormState, data: FormData): Promise<FormState> {
   const { supabase, event } = await requireEvent(eventId);
   const get = (key: string) => String(data.get(key) ?? "").replace(/\r\n/g, "\n").trim();
-  const [name, slug, date, time, venue, message, alt, ink, replyBy, font] = [
-    "name", "slug", "event_date", "event_time", "venue", "message", "photo_alt", "ink", "reply_by", "font",
+  const [name, slug, date, time, venue, message, alt, ink, replyBy, font, theme, placeId] = [
+    "name", "slug", "event_date", "event_time", "venue", "message", "photo_alt", "ink", "reply_by", "font", "theme", "venue_place_id",
   ].map(get);
 
   if (!name || name.length > 80) return { error: "Enter a name of up to 80 characters." };
@@ -43,10 +45,12 @@ export async function saveInvitation(eventId: string, _: FormState, data: FormDa
   if (!(await isFree(slug, eventId))) return { error: "That address is taken. Try another." };
   if (!isDate(date)) return { error: "Choose a date." };
   if (time && !/^([01]\d|2[0-3]):[0-5]\d(:\d\d)?$/.test(time)) return { error: "Enter a valid time." };
-  if (venue.length > 160) return { error: "Keep the venue under 160 characters." };
+  if (venue.length > 160) return { error: "Keep the venue name under 160 characters." };
+  if (placeId && !isPlaceId(placeId)) return { error: "Choose the venue from the search again." };
   if (message.length > 400) return { error: "Keep the message under 400 characters." };
   if (!INKS.includes(ink as Ink)) return { error: "Choose a theme." };
   if (!Object.hasOwn(FONTS, font)) return { error: "Choose a lettering style." };
+  if (theme && !Object.hasOwn(THEMES, theme)) return { error: "Choose a theme." };
   if (replyBy && (!isDate(replyBy) || replyBy > date)) return { error: "The reply-by date can't be after the event." };
 
   const storage = createAdminClient().storage.from(PHOTO_BUCKET);
@@ -70,8 +74,8 @@ export async function saveInvitation(eventId: string, _: FormState, data: FormDa
   const { error } = await supabase
     .from("events")
     .update({
-      name, slug, event_date: date, event_time: time || null, venue: venue || null, message: message || null,
-      photo_path: photoPath, photo_alt: photoPath ? alt : null, ink, font, reply_by: replyBy || null,
+      name, slug, event_date: date, event_time: time || null, venue: venue || null, venue_place_id: placeId || null, message: message || null,
+      photo_path: photoPath, photo_alt: photoPath ? alt : null, ink, font, theme: theme || null, reply_by: replyBy || null,
     })
     .eq("id", eventId);
 

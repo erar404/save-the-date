@@ -118,10 +118,10 @@ export function toCsv(rows: (string | number)[][]) {
   return "\uFEFF" + rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
 }
 
-export type ImportedGuest = { name: string; email: string | null; plus_one_limit: number };
+export type ImportedGuest = { name: string; email: string | null; plus_one_limit: number; special_role: string | null };
 export type ImportRow = { line: number; guest?: ImportedGuest; error?: string };
 
-/** Columns: name, email, plus-ones. A header row is optional. */
+/** Columns: name, email, plus-ones, role. A header row is optional. */
 export function readGuestCsv(input: string): ImportRow[] {
   const rows = parseCsv(input);
   const start = rows[0]?.[0]?.trim().toLowerCase() === "name" ? 1 : 0;
@@ -130,13 +130,15 @@ export function readGuestCsv(input: string): ImportRow[] {
     const name = (r[0] ?? "").trim();
     const rawEmail = (r[1] ?? "").trim();
     const rawLimit = (r[2] ?? "").trim();
+    const role = (r[3] ?? "").trim();
     const email = rawEmail ? normalizeEmail(rawEmail) : null;
     const limit = rawLimit === "" ? 1 : Number(rawLimit);
     if (!name || name.length > 120) return { line, error: "Name is missing or longer than 120 characters." };
     if (rawEmail && !email) return { line, error: `"${rawEmail}" is not an email address.` };
     if (!Number.isInteger(limit) || limit < 0 || limit > 10)
       return { line, error: "Plus-ones must be a whole number from 0 to 10." };
-    return { line, guest: { name, email, plus_one_limit: limit } };
+    if (role.length > 60) return { line, error: "Role is longer than 60 characters." };
+    return { line, guest: { name, email, plus_one_limit: limit, special_role: role || null } };
   });
 }
 

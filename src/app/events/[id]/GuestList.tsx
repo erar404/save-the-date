@@ -16,7 +16,7 @@ const FILTERS = {
 
 function GuestFields({ guest }: { guest?: GuestRow }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-[1fr_1fr_8rem]">
+    <div className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_8rem]">
       <label className="field">
         Name
         <input className="input" name="name" defaultValue={guest?.name} maxLength={120} required />
@@ -24,6 +24,10 @@ function GuestFields({ guest }: { guest?: GuestRow }) {
       <label className="field">
         Email (optional)
         <input className="input" type="email" name="email" defaultValue={guest?.email ?? ""} />
+      </label>
+      <label className="field">
+        Special role (optional)
+        <input className="input" name="role" list="guest-roles" defaultValue={guest?.special_role ?? ""} maxLength={60} autoComplete="off" />
       </label>
       <label className="field">
         Plus-ones
@@ -78,6 +82,9 @@ function Row({ eventId, guest, link, canEmail }: { eventId: string; guest: Guest
           {guest.name}
           {guest.email && <span className="hint block break-all">{guest.email}</span>}
         </th>
+        <td role="cell" data-label="Role" className={CELL}>
+          <span className={guest.special_role ? "font-bold break-words" : "text-soft-plum"}>{guest.special_role ?? "None"}</span>
+        </td>
         <td role="cell" data-label="Reply" className={CELL}>
           <div>
             <span className={guest.reply?.attending ? "font-bold text-success" : "text-soft-plum"}>{status}</span>
@@ -129,7 +136,7 @@ function Row({ eventId, guest, link, canEmail }: { eventId: string; guest: Guest
       </tr>
       {editing && (
         <tr role="row" className="border-b border-edge bg-mist max-md:block">
-          <td role="cell" colSpan={5} className="p-3 max-md:block">
+          <td role="cell" colSpan={6} className="p-3 max-md:block">
             <div className="grid gap-4">
               <ActionForm action={updateGuest.bind(null, eventId, guest.id)} submit="Save" resetOnOk={false}>
                 <GuestFields guest={guest} />
@@ -221,7 +228,7 @@ function Importer({ eventId, existing }: { eventId: string; existing: GuestRow[]
   return (
     <div className="grid gap-3 py-3">
       <label className="field">
-        CSV file with columns name, email, plus-ones
+        CSV file with columns name, email, plus-ones, role
         <input
           className="input"
           type="file"
@@ -273,7 +280,19 @@ function Importer({ eventId, existing }: { eventId: string; existing: GuestRow[]
   );
 }
 
-export function GuestList({ eventId, guests, base, published }: { eventId: string; guests: GuestRow[]; base: string; published: boolean }) {
+export function GuestList({
+  eventId,
+  guests,
+  base,
+  published,
+  roles,
+}: {
+  eventId: string;
+  guests: GuestRow[];
+  base: string;
+  published: boolean;
+  roles: string[];
+}) {
   const [filter, setFilter] = useState<keyof typeof FILTERS>("All");
   const [search, setSearch] = useState("");
   const coming = guests.filter(FILTERS.Coming);
@@ -281,11 +300,15 @@ export function GuestList({ eventId, guests, base, published }: { eventId: strin
   const waiting = guests.filter(FILTERS["No reply"]).length;
   const needle = search.trim().toLowerCase();
   const shown = guests.filter(
-    (g) => FILTERS[filter](g) && (!needle || `${g.name} ${g.email ?? ""}`.toLowerCase().includes(needle)),
+    (g) => FILTERS[filter](g) && (!needle || `${g.name} ${g.email ?? ""} ${g.special_role ?? ""}`.toLowerCase().includes(needle)),
   );
 
   return (
     <div className="grid gap-4">
+      {/* Offered under every role field; any other wording is fine too. */}
+      <datalist id="guest-roles">
+        {roles.map((role) => <option key={role} value={role} />)}
+      </datalist>
       <p className="max-w-prose font-display text-2xl font-bold">
         {guests.length === 0
           ? "No guests yet. Add someone, or import a list."
@@ -334,7 +357,7 @@ export function GuestList({ eventId, guests, base, published }: { eventId: strin
               <caption className="sr-only">Guests</caption>
               <thead role="rowgroup" className="max-md:sr-only">
                 <tr role="row" className="bg-mist">
-                  {["Guest", "Reply", "Plus-ones", "Emailed", "Actions"].map((heading) => (
+                  {["Guest", "Role", "Reply", "Plus-ones", "Emailed", "Actions"].map((heading) => (
                     <th key={heading} role="columnheader" scope="col" className="px-3 py-2 text-[0.9375rem]">{heading}</th>
                   ))}
                 </tr>

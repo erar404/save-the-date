@@ -5,6 +5,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { requireViewer } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { colourProps } from "@/lib/themes";
 
 export const metadata: Metadata = { title: "My events" };
 
@@ -26,7 +27,7 @@ export default async function EventsPage() {
       <ul className="mt-4">
         {data.map((event) => (
           <li key={event.id} className="flex items-center gap-3 border-b border-edge py-3">
-            <span data-ink={event.ink} aria-hidden className="size-4 shrink-0 rounded-sm border border-edge bg-event" />
+            <span {...colourProps(event)} aria-hidden className="size-4 shrink-0 rounded-sm border border-edge bg-event" />
             <Link href={`/events/${event.id}`} className="link">{event.name}</Link>
             <span className="hint ml-auto text-right">{formatDate(event.event_date)}, {event.status}</span>
           </li>

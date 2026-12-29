@@ -66,21 +66,62 @@
   --poster-font: var(--font-bricolage);
   --poster-weight: 800;
   --poster-tracking: -0.02em;
+  --poster-scale: 1;
 }
 [data-font="serif"] {
   --poster-font: var(--font-young-serif);
   --poster-weight: 400;
   --poster-tracking: -0.01em;
+  --poster-scale: 0.85;
 }
 [data-font="tall"] {
   --poster-font: var(--font-anton);
   --poster-weight: 400;
   --poster-tracking: 0.005em;
+  --poster-scale: 1;
 }
 [data-font="round"] {
   --poster-font: var(--font-fredoka);
   --poster-weight: 700;
   --poster-tracking: -0.01em;
+  --poster-scale: 0.9;
+}
+/* Wide faces are scaled down so long words don't break. */
+[data-font="script"] {
+  --poster-font: var(--font-great-vibes);
+  --poster-weight: 400;
+  --poster-tracking: 0em;
+  --poster-scale: 0.95;
+}
+[data-font="didone"] {
+  --poster-font: var(--font-bodoni);
+  --poster-weight: 600;
+  --poster-tracking: -0.01em;
+  --poster-scale: 0.8;
+}
+[data-font="deco"] {
+  --poster-font: var(--font-italiana);
+  --poster-weight: 400;
+  --poster-tracking: 0.01em;
+  --poster-scale: 0.95;
+}
+[data-font="swash"] {
+  --poster-font: var(--font-shrikhand);
+  --poster-weight: 400;
+  --poster-tracking: 0em;
+  --poster-scale: 0.7;
+}
+[data-font="slab"] {
+  --poster-font: var(--font-alfa);
+  --poster-weight: 400;
+  --poster-tracking: 0em;
+  --poster-scale: 0.68;
+}
+[data-font="wide"] {
+  --poster-font: var(--font-unbounded);
+  --poster-weight: 700;
+  --poster-tracking: -0.02em;
+  --poster-scale: 0.55;
 }
 
 @layer base {
@@ -231,6 +272,88 @@
     font-family: var(--poster-font), system-ui, sans-serif;
     font-weight: var(--poster-weight);
     letter-spacing: var(--poster-tracking);
+  }
+  .poster-title {
+    font-size: calc(var(--title) * var(--poster-scale));
+  }
+  /* Kept well below the name, whatever the lettering. */
+  .poster-date {
+    font-size: max(1.125rem, calc(1.625rem * var(--poster-scale)));
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  /* Room for the script's tall capitals and descenders. */
+  [data-font="script"] .poster-title {
+    line-height: 1.15;
+    padding-block: 0.1em;
+  }
+  .art svg {
+    display: block;
+    width: 100%;
+    height: clamp(96px, 16vw, 180px);
+  }
+  .art-small svg {
+    height: 56px;
+  }
+  /* Compositions for the premade themes. */
+  [data-layout="center"],
+  [data-layout="frame"],
+  [data-layout="arch"],
+  [data-layout="ticket"] {
+    text-align: center;
+    justify-items: center;
+  }
+  [data-layout] > .art {
+    justify-self: stretch;
+  }
+  [data-layout="center"] .decor,
+  [data-layout="frame"] .decor,
+  [data-layout="arch"] .decor,
+  [data-layout="ticket"] .decor {
+    justify-self: stretch;
+    margin-inline: auto;
+    width: 100%;
+  }
+  [data-layout="frame"] .hero,
+  [data-layout="ticket"] .hero,
+  [data-layout="arch"] .hero,
+  [data-layout="band"] .hero {
+    justify-self: stretch;
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    border-radius: var(--radius-md);
+  }
+  [data-layout="frame"] .hero {
+    border: 6px double var(--event-accent);
+  }
+  [data-layout="ticket"] .hero {
+    border: 3px dashed currentColor;
+  }
+  [data-layout="arch"] .hero {
+    width: 100%;
+    max-width: 38rem;
+    justify-self: center;
+    border: 3px solid var(--event-accent);
+    border-radius: 50% 50% var(--radius-md) var(--radius-md) / 10rem 10rem var(--radius-md) var(--radius-md);
+    padding-top: clamp(3.5rem, 9vw, 5.5rem);
+  }
+  [data-layout="band"] .hero {
+    background: var(--event-text);
+    color: var(--event-ink);
+  }
+  .role {
+    justify-self: start;
+    max-width: 100%;
+    border: 2px solid currentColor;
+    border-radius: var(--radius-pill);
+    padding: 0.25rem 1rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  [data-layout="center"] .role,
+  [data-layout="frame"] .role,
+  [data-layout="arch"] .role,
+  [data-layout="ticket"] .role {
+    justify-self: center;
   }
   /* A flat printed band along the top of the newer themes. */
   .trim {

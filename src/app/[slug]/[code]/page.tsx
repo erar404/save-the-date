@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { Poster } from "@/components/Poster";
 import { Status } from "@/components/Status";
+import { VenueMap } from "@/components/VenueMap";
 import { Colophon } from "@/components/ui";
 import { requireEnv } from "@/lib/env";
 import { formatDate, googleCalendarUrl, manilaToday } from "@/lib/format";
+import { mapLink } from "@/lib/maps";
 import { photoUrl, photoUrls } from "@/lib/photos";
 import { getEventBySlug, getGuest } from "@/lib/public";
+import { colourProps } from "@/lib/themes";
 import { Stub } from "./Stub";
 
 // The code in the address is the guest's key, so it must not leak through the referrer.
@@ -20,7 +23,7 @@ export default async function InvitationPage({ params }: PageProps<"/[slug]/[cod
 
   const guest = await getGuest(event.id, code);
   if (event.status === "cancelled")
-    return <Status title={`${event.name} has been cancelled`} ink={event.ink}>Contact your host with any questions.</Status>;
+    return <Status title={`${event.name} has been cancelled`} event={event}>Contact your host with any questions.</Status>;
 
   const today = manilaToday();
   const closed =
@@ -30,16 +33,29 @@ export default async function InvitationPage({ params }: PageProps<"/[slug]/[cod
         ? `Replies closed on ${formatDate(event.reply_by)}. Contact your host to make a change.`
         : null;
   const url = `${requireEnv("APP_URL")}/${slug}/${code}`;
+  const mapsKey = process.env.NEXT_GOOGLE_MAPS_API_KEY;
+  const place = event.venue_place_id;
 
   return (
-    <main data-ink={event.ink} className="grid flex-1 bg-event text-on-event lg:grid-cols-[1fr_28rem]">
+    <main {...colourProps(event)} className="grid flex-1 bg-event text-on-event lg:grid-cols-[1fr_28rem]">
       <div className="flex min-w-0 flex-col gap-10 p-6 sm:p-12">
         <Poster
           event={event}
           photo={await photoUrl(event.photo_path)}
           decor={(await photoUrls(event.decor_paths)).map((p) => p.url)}
           greeting={`Hi ${guest.name}, save the date.`}
+          role={guest.special_role}
           action={<a href="#reply" className="btn justify-self-start border-current lg:hidden">Reply</a>}
+          map={
+            place && (
+              <section aria-label="Venue map" className="grid w-full max-w-xl gap-1">
+                {mapsKey && <VenueMap apiKey={mapsKey} placeId={place} name={event.venue ?? ""} />}
+                <a className="link justify-self-start" href={mapLink(event.venue ?? "", place)} target="_blank" rel="noreferrer">
+                  Open in Google Maps
+                </a>
+              </section>
+            )
+          }
         />
         <Colophon />
       </div>

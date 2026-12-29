@@ -3,21 +3,36 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { Poster } from "@/components/Poster";
 import { Notice } from "@/components/ui";
-import { FONTS, INKS, type EventRow, type Font, type FormState } from "@/lib/types";
+import { colourProps } from "@/lib/themes";
+import { FONTS, type EventRow, type Font, type FormState } from "@/lib/types";
 import { checkSlug, saveInvitation } from "./actions";
 import { Decorations } from "./Decorations";
+import { ThemePicker } from "./ThemePicker";
+import { VenueField } from "./VenueField";
 
-export function Editor({ event, photo, decor }: { event: EventRow; photo: string | null; decor: { path: string; url: string }[] }) {
+export function Editor({
+  event,
+  photo,
+  decor,
+  mapsKey,
+}: {
+  event: EventRow;
+  photo: string | null;
+  decor: { path: string; url: string }[];
+  mapsKey: string;
+}) {
   const [draft, setDraft] = useState({
     name: event.name,
     slug: event.slug,
     event_date: event.event_date,
     event_time: event.event_time?.slice(0, 5) ?? "",
     venue: event.venue ?? "",
+    venue_place_id: event.venue_place_id ?? "",
     message: event.message ?? "",
     photo_alt: event.photo_alt ?? "",
     ink: event.ink,
     font: event.font,
+    theme: event.theme ?? "",
     reply_by: event.reply_by ?? "",
   });
   const [newPhoto, setNewPhoto] = useState<string | null>(null);
@@ -108,10 +123,12 @@ export function Editor({ event, photo, decor }: { event: EventRow; photo: string
             <input className="input" type="time" {...field("event_time")} />
           </label>
         </div>
-        <label className="field">
-          Venue (optional)
-          <input className="input" maxLength={160} {...field("venue")} />
-        </label>
+        <VenueField
+          apiKey={mapsKey}
+          name={draft.venue}
+          placeId={draft.venue_place_id}
+          onChange={(next) => { setDraft((d) => ({ ...d, ...next })); setDirty(true); }}
+        />
         <label className="field">
           Host message (optional)
           <textarea className="input" rows={4} maxLength={400} {...field("message")} />
@@ -121,17 +138,9 @@ export function Editor({ event, photo, decor }: { event: EventRow; photo: string
           Reply by (optional)
           <input className="input" type="date" max={draft.event_date} {...field("reply_by")} />
         </label>
-        <fieldset className="grid gap-2">
-          <legend className="text-[0.9375rem] font-bold">Theme</legend>
-          <div className="flex flex-wrap gap-2">
-            {INKS.map((ink) => (
-              <label key={ink} data-ink={ink} className="flex min-h-12 items-center gap-2 rounded-pill border-2 border-plum-ink bg-event px-5 font-bold text-on-event capitalize">
-                <input type="radio" name="ink" value={ink} checked={draft.ink === ink} onChange={() => { setDraft((d) => ({ ...d, ink })); setDirty(true); }} />
-                {ink}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <ThemePicker value={draft} onChange={(next) => { setDraft((d) => ({ ...d, ...next })); setDirty(true); }} />
+        <input type="hidden" name="theme" value={draft.theme} />
+        <input type="hidden" name="ink" value={draft.ink} />
         <fieldset className="grid gap-2">
           <legend className="text-[0.9375rem] font-bold">Lettering</legend>
           <div className="flex flex-wrap gap-2">
@@ -180,7 +189,7 @@ export function Editor({ event, photo, decor }: { event: EventRow; photo: string
       </div>
 
       <section aria-label="Preview" className={`${view === "preview" ? "block" : "hidden"} lg:block`}>
-        <div data-ink={draft.ink} className="rounded-md bg-event p-6 text-on-event lg:sticky lg:top-4">
+        <div {...colourProps(draft)} className="rounded-md bg-event p-6 text-on-event lg:sticky lg:top-4">
           <Poster preview event={draft} photo={shownPhoto} decor={decor.map((d) => d.url)} greeting="Hi Sam, save the date." />
         </div>
       </section>

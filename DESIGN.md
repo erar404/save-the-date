@@ -153,7 +153,10 @@ Organizers pick one per event, shown to them as the theme. Each comes with its t
 **The Long Name Rule.** Event names wrap and step down in size. They are never truncated or allowed to overflow.
 
 ### Organizer lettering
-The event name and date can use Gig poster (Bricolage Grotesque, default), Storybook serif (Young Serif), Tall headline (Anton) or Soft and round (Fredoka). Body text always stays Atkinson Hyperlegible Next. No script fonts.
+The event name and date can use Gig poster (Bricolage Grotesque, default), Storybook serif (Young Serif), Tall headline (Anton) or Soft and round (Fredoka). Premade themes also use Flowing script (Great Vibes), Fine serif (Bodoni Moda), Art deco (Italiana), Party swash (Shrikhand), Heavy slab (Alfa Slab One) and Wide modern (Unbounded). Body text always stays Atkinson Hyperlegible Next.
+
+### Occasion themes
+Twenty-five premade themes, five each for weddings, birthdays, anniversaries, outings and corporate events, defined in `src/lib/themes.ts`. Each has its own paired colours (text meets 4.5:1), flat hand-drawn artwork, lettering and one of six layouts (poster, centred, frame, arch, band, ticket). The artwork is shapes only, so the same drawing serves the page and the email. Floral, deco and script ornament is allowed inside these themes; the plain colour themes stay as before.
 
 ## 4. Elevation
 
@@ -191,7 +194,7 @@ Full-bleed event ink, huge event name, date, venue and the host's message. An op
 ### Tear-off Stub (home page only)
 The tool's front door: a stub on a perforated line that bends and tears tooth by tooth when pulled, then falls away to show how it works. A button does the same without dragging. With reduced motion it swaps at once; without JavaScript the text is simply shown.
 
-### Decoration Photos
+### Venue Map\nOptional. The organizer searches Google Maps and can rename the venue; guests see an embedded map with an \"Open in Google Maps\" link below the details. The map is Google's and is not restyled.\n\n### Special Role\nOptional, per guest. On the invitation and in the email it reads \"Your role: ...\" in an outlined pill under the greeting. Suggestions follow the theme's occasion; any wording is allowed.\n\n### Decoration Photos
 Up to six snapshots with a Paper border, set slightly askew below the details. Never behind text, and left out of screen readers.
 
 ### Organizer Guest List
@@ -214,7 +217,7 @@ Admin only: a simple top bar with the event switcher, then tabs for Invitation, 
 ### Don't:
 - **Don't** build a **corporate form tool**: no survey-style stacks of numbered fields.
 - **Don't** build a **generic SaaS dashboard**: no rows of metric cards, identical card grids or decorative gradients.
-- **Don't** use script fonts, floral corners or other wedding-template ornament.
+- **Don't** use script fonts or ornament outside the premade occasion themes; never in admin screens or body text.
 - **Don't** fake the indie look with torn-tape stickers, scribbles or heavy grain textures.
 - **Don't** let organizers set arbitrary colours or fonts that can break contrast.
 - **Don't** use coloured side stripes, gradient text or emoji as icons.

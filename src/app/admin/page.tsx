@@ -8,6 +8,7 @@ import { formatDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { addWebAdmin, deleteEvent, removeWebAdmin, setArchived } from "./actions";
 import { NewEventForm } from "./forms";
+import { colourProps } from "@/lib/themes";
 
 export const metadata: Metadata = { title: "Web admin" };
 
@@ -52,7 +53,7 @@ export default async function WebAdminPage() {
             {list.map((event) => (
               <li key={event.id} className="border-b border-edge py-4">
                 <div className="flex items-start gap-3">
-                  <span data-ink={event.ink} aria-hidden className="mt-1.5 size-4 shrink-0 rounded-sm border border-edge bg-event" />
+                  <span {...colourProps(event)} aria-hidden className="mt-1.5 size-4 shrink-0 rounded-sm border border-edge bg-event" />
                   <div className="min-w-0 flex-1">
                     <h2 className="text-xl">{event.name}</h2>
                     <p>

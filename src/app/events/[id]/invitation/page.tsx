@@ -27,7 +27,7 @@ export default async function InvitationPage({ params }: PageProps<"/events/[id]
         )}
         <a className="link break-all" href={url} target="_blank" rel="noreferrer">{url}</a>
       </div>
-      <Editor key={event.slug} event={event} photo={await photoUrl(event.photo_path)} decor={await photoUrls(event.decor_paths)} />
+      <Editor key={event.slug} event={event} photo={await photoUrl(event.photo_path)} decor={await photoUrls(event.decor_paths)} mapsKey={process.env.NEXT_GOOGLE_MAPS_API_KEY ?? ""} />
     </div>
   );
 }

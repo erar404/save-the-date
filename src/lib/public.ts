@@ -27,6 +27,7 @@ export type Invited = {
   id: string;
   name: string;
   plus_one_limit: number;
+  special_role: string | null;
   reply: { attending: boolean; message: string; names: string[] } | null;
 };
 
@@ -34,7 +35,7 @@ export async function getGuest(eventId: string, code: string): Promise<Invited> 
   if (!/^[a-z0-9]{8}$/.test(code)) notFound();
   const { data, error } = await createAdminClient()
     .from("guests")
-    .select("id, name, plus_one_limit, replies(attending, message, plus_ones(position, name))")
+    .select("id, name, plus_one_limit, special_role, replies(attending, message, plus_ones(position, name))")
     .eq("event_id", eventId)
     .eq("code", code)
     .maybeSingle();
@@ -49,6 +50,7 @@ export async function getGuest(eventId: string, code: string): Promise<Invited> 
     id: data.id,
     name: data.name,
     plus_one_limit: data.plus_one_limit,
+    special_role: data.special_role,
     reply: reply && {
       attending: reply.attending,
       message: reply.message ?? "",

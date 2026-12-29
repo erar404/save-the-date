@@ -4,10 +4,11 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireEvent } from "@/lib/auth";
 import { requireEnv } from "@/lib/env";
-import { formatDate, mailFailure, normalizeEmail, readGuestCsv } from "@/lib/format";
+import { mailFailure, normalizeEmail, readGuestCsv } from "@/lib/format";
+import { buildInvite } from "@/lib/invite-email";
 import { mailTransport, sendMail } from "@/lib/mail";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { FormState } from "@/lib/types";
+import type { EventRow, FormState } from "@/lib/types";
 
 const text = (data: FormData, key: string) => String(data.get(key) ?? "").trim();
 const refresh = (eventId: string) => revalidatePath(`/events/${eventId}`);
@@ -17,10 +18,12 @@ function guestFields(data: FormData) {
   const rawEmail = text(data, "email");
   const email = rawEmail ? normalizeEmail(rawEmail) : null;
   const limit = Number(text(data, "limit") || "1");
+  const role = text(data, "role");
   if (!name || name.length > 120) return { error: "Enter a name of up to 120 characters." };
   if (rawEmail && !email) return { error: "That email address isn't valid." };
   if (!Number.isInteger(limit) || limit < 0 || limit > 10) return { error: "Plus-ones must be 0 to 10." };
-  return { guest: { name, email, plus_one_limit: limit } };
+  if (role.length > 60) return { error: "Keep the role under 60 characters." };
+  return { guest: { name, email, plus_one_limit: limit, special_role: role || null } };
 }
 
 export async function addGuest(eventId: string, _: FormState, data: FormData): Promise<FormState> {
@@ -69,7 +72,7 @@ export async function regenerateLink(eventId: string, guestId: string): Promise<
 const BATCH_SIZE = 10;
 const DAY = 24 * 60 * 60 * 1000;
 
-type Recipient = { name: string; email: string; code: string };
+type Recipient = { name: string; email: string; code: string; special_role: string | null };
 
 /** How many guest emails may still go out in this rolling 24 hours, counted across all events. */
 async function allowance() {
@@ -94,21 +97,10 @@ function limitReached({ limit, freesAt }: Awaited<ReturnType<typeof allowance>>)
 
 const PROVIDER_LIMIT = "Your email provider's sending limit is reached. Send the rest tomorrow.";
 
-function invite(event: { name: string; slug: string; event_date: string }, guest: Recipient, transport?: ReturnType<typeof mailTransport>) {
-  return sendMail(
-    {
-      from: event.name,
-      to: guest.email,
-      subject: `You're invited: ${event.name}`,
-      text: [
-        `Hi ${guest.name},`,
-        `You're invited to ${event.name} on ${formatDate(event.event_date)}.`,
-        `See the invitation and reply here:\n${requireEnv("APP_URL")}/${event.slug}/${guest.code}`,
-        "This link is just for you, so please don't forward it.",
-      ].join("\n\n"),
-    },
-    transport,
-  );
+async function invite(event: EventRow, guest: Recipient, transport?: ReturnType<typeof mailTransport>) {
+  const link = `${requireEnv("APP_URL")}/${event.slug}/${guest.code}`;
+  const mail = await buildInvite(event, guest, link);
+  await sendMail({ from: event.name, to: guest.email, ...mail }, transport);
 }
 
 export async function emailLink(eventId: string, guestId: string): Promise<FormState> {
@@ -117,7 +109,7 @@ export async function emailLink(eventId: string, guestId: string): Promise<FormS
   if (event.status !== "published") return { error: "Publish the invitation before emailing links." };
   const { data: guest } = await supabase
     .from("guests")
-    .select("name, email, code")
+    .select("name, email, code, special_role")
     .eq("id", guestId)
     .eq("event_id", eventId)
     .maybeSingle();
@@ -156,7 +148,7 @@ export async function emailBatch(eventId: string, skip: string[]): Promise<Batch
   for (let from = 0; ; from += 1000) {
     const { data, error } = await supabase
       .from("guests")
-      .select("id, name, email, code")
+      .select("id, name, email, code, special_role")
       .eq("event_id", eventId)
       .not("email", "is", null)
       .is("emailed_at", null)

@@ -23,7 +23,15 @@ export function mailTransport(pool = false) {
 
 /** `from` is the event title, or "Save the Date" for mail that belongs to no single event. */
 export async function sendMail(
-  { from, to, subject, text }: { from: string; to: string; subject: string; text: string },
+  { from, to, subject, text, html, attachments }: {
+    from: string;
+    to: string;
+    subject: string;
+    text: string;
+    html?: string;
+    /** Pictures the HTML refers to by `cid:`. */
+    attachments?: { filename: string; content: Buffer; cid: string }[];
+  },
   transport = mailTransport(),
 ) {
   await transport.sendMail({
@@ -32,5 +40,7 @@ export async function sendMail(
     to,
     subject: subject.replace(/[\r\n]+/g, " "),
     text,
+    html,
+    attachments,
   });
 }

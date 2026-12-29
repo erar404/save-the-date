@@ -8,11 +8,12 @@ export function Tabs({ id }: { id: string }) {
   const tabs = [
     ["Guests", `/events/${id}`],
     ["Invitation", `/events/${id}/invitation`],
+    ["Email", `/events/${id}/email`],
     ["Admins", `/events/${id}/admins`],
   ];
 
   return (
-    <nav aria-label="Event" className="my-6 flex gap-6 border-b border-edge">
+    <nav aria-label="Event" className="my-6 flex flex-wrap gap-x-6 border-b border-edge">
       {tabs.map(([label, href]) => (
         <Link
           key={href}
