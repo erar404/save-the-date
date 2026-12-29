@@ -1,0 +1,307 @@
+/* Page sections: layout designs and picture shapes. Colours come from the invitation's own pair. */
+@layer components {
+  .sections-slot {
+    justify-self: stretch;
+    margin-inline: auto;
+  }
+  .sec[data-design="card"] {
+    background: var(--event-text);
+    color: var(--event-ink);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+  }
+  .sec[data-design="outline"] {
+    border: 2px solid currentColor;
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+  }
+  .sec[data-design="keepsake"] {
+    border: 6px double var(--event-accent, currentColor);
+    padding: 2rem 1.5rem;
+    text-align: center;
+  }
+  .sec[data-design="arch"] {
+    border: 3px solid var(--event-accent, currentColor);
+    border-radius: 50% 50% var(--radius-md) var(--radius-md) / 7rem 7rem var(--radius-md) var(--radius-md);
+    padding: 4rem 1.5rem 1.5rem;
+    text-align: center;
+  }
+  .sec[data-design="party"] {
+    border-radius: var(--radius-md);
+    border: 2px solid currentColor;
+    padding: 2rem 1.5rem 1.5rem;
+    background:
+      radial-gradient(circle, var(--event-accent, currentColor) 5px, transparent 5.5px) 0 4px / 28px 16px repeat-x;
+    text-align: center;
+  }
+  .sec[data-design="bubble"] {
+    background: var(--event-text);
+    color: var(--event-ink);
+    border-radius: 2.5rem;
+    padding: 2rem;
+    text-align: center;
+  }
+  .sec[data-design="postcard"] {
+    background: var(--event-text);
+    color: var(--event-ink);
+    border: 8px solid transparent;
+    border-image: repeating-linear-gradient(-45deg, var(--event-accent, var(--event-ink)) 0 10px, var(--event-text) 10px 16px, var(--event-ink) 16px 26px, var(--event-text) 26px 32px) 8;
+    padding: 1.25rem;
+  }
+  .sec[data-design="trail"] {
+    border: 3px dashed currentColor;
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+  }
+  .sec[data-design="agenda"] {
+    border-top: 4px solid var(--event-accent, currentColor);
+    border-bottom: 1px solid currentColor;
+    padding-block: 1.25rem;
+    text-align: left;
+  }
+  .sec[data-design="columns"] {
+    border-top: 2px solid currentColor;
+    padding-top: 1.25rem;
+    text-align: left;
+  }
+  @media (min-width: 40rem) {
+    .sec[data-design="columns"]:has(> .sec-title) {
+      grid-template-columns: 9rem minmax(0, 1fr);
+      column-gap: 1.5rem;
+      align-items: start;
+    }
+  }
+  /* The event's own lettering on the headings of the celebratory designs. */
+  .sec:is([data-design="keepsake"], [data-design="arch"], [data-design="party"], [data-design="bubble"]) > .sec-title {
+    font-family: var(--poster-font), system-ui, sans-serif;
+    font-weight: var(--poster-weight);
+  }
+
+  /* Picture shapes. */
+  .slide-frame {
+    display: block;
+    width: 100%;
+  }
+  .slide-image {
+    aspect-ratio: 4 / 3;
+  }
+  .slides[data-shape="rounded"] .slide-image {
+    border-radius: var(--radius-md);
+  }
+  .slides:is([data-shape="circle"], [data-shape="oval"], [data-shape="heart"], [data-shape="hexagon"], [data-shape="blob"], [data-shape="arch"]) .slide-frame {
+    max-width: 24rem;
+  }
+  .slides[data-shape="circle"] .slide-image {
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+  .slides[data-shape="oval"] .slide-image {
+    aspect-ratio: 3 / 4;
+    border-radius: 50%;
+  }
+  .slides[data-shape="arch"] .slide-image {
+    aspect-ratio: 3 / 4;
+    border-radius: 999px 999px var(--radius-md) var(--radius-md);
+  }
+  .slides[data-shape="hexagon"] .slide-image {
+    aspect-ratio: 1.1547;
+    clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  }
+  .slides[data-shape="heart"] .slide-image {
+    aspect-ratio: 1.1;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 100C18 76 0 55 0 31 0 13 13 0 28 0c10 0 18 6 22 15C54 6 62 0 72 0c15 0 28 13 28 31 0 24-18 45-50 69z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  }
+  .slides[data-shape="blob"] .slide-image {
+    aspect-ratio: 1;
+    border-radius: 62% 38% 46% 54% / 55% 48% 52% 45%;
+  }
+  .slides[data-shape="polaroid"] .slide-frame {
+    max-width: 28rem;
+    background: var(--color-paper);
+    padding: 0.75rem 0.75rem 3rem;
+    border-radius: var(--radius-sm);
+  }
+  .slides[data-shape="polaroid"] .slide-image {
+    aspect-ratio: 1;
+  }
+  .slides[data-shape="double"] .slide-frame {
+    border: 8px double var(--event-accent, currentColor);
+    padding: 0.375rem;
+  }
+  .slides[data-shape="screen"] .slide-frame {
+    border: 10px solid var(--color-plum-ink);
+    border-bottom-width: 24px;
+    border-radius: 1.25rem;
+    overflow: hidden;
+  }
+  .slides[data-shape="screen"] .slide-image {
+    aspect-ratio: 16 / 9;
+  }
+
+  /* Video frames go around the player and never over it. */
+  .video-frame > * {
+    display: block;
+  }
+  .video-frame[data-shape="rounded"] {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .video-frame[data-shape="polaroid"] {
+    background: var(--color-paper);
+    padding: 0.75rem 0.75rem 2.5rem;
+    border-radius: var(--radius-sm);
+  }
+  .video-frame[data-shape="double"] {
+    border: 8px double var(--event-accent, currentColor);
+    padding: 0.5rem;
+  }
+  .video-frame[data-shape="arch"] {
+    border: 3px solid var(--event-accent, currentColor);
+    border-radius: 50% 50% var(--radius-md) var(--radius-md) / 6rem 6rem var(--radius-md) var(--radius-md);
+    padding: 5rem 0.75rem 0.75rem;
+  }
+  .video-frame[data-shape="screen"] {
+    background: var(--color-plum-ink);
+    border: 2px solid var(--color-paper);
+    padding: 0.625rem 0.625rem 1.5rem;
+    border-radius: 1.25rem;
+  }
+}
+
+/* The organizer's formatter, pickers and page outline. */
+@layer components {
+  .tool {
+    min-height: 44px;
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-sm);
+    background: var(--color-paper);
+    color: var(--color-plum-ink);
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+  .tool:hover:not(:disabled) {
+    border-color: var(--color-plum-ink);
+  }
+  .rich:focus {
+    outline: none;
+  }
+  .rich :is(p, h3, blockquote, ul, ol) {
+    margin-block: 0.5rem;
+  }
+  .rich h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .rich blockquote {
+    border: 2px solid var(--color-edge);
+    border-radius: var(--radius-md);
+    padding: 0.5rem 1rem;
+    font-style: italic;
+  }
+  .rich ul {
+    list-style: disc inside;
+  }
+  .rich ol {
+    list-style: decimal inside;
+  }
+  .rich a {
+    text-decoration: underline;
+  }
+  .rich [data-size="s"] { font-size: 0.9375rem; }
+  .rich [data-size="l"] { font-size: 1.375rem; }
+  .rich [data-size="xl"] { font-size: 1.875rem; }
+  .rich [data-font] { font-family: var(--poster-font), system-ui, sans-serif; }
+
+  .pick {
+    display: grid;
+    width: 6.5rem;
+    justify-items: center;
+    align-content: start;
+    gap: 0.375rem;
+    border: 2px solid var(--color-edge);
+    border-radius: var(--radius-md);
+    padding: 0.5rem;
+    text-align: center;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+  .pick:has(:checked) {
+    border-color: var(--color-plum-ink);
+    background: var(--color-mist);
+    box-shadow: 0 0 0 2px var(--color-plum-ink);
+  }
+  .pick:has(:focus-visible) {
+    outline: 3px solid var(--color-plum-ink);
+    outline-offset: 3px;
+  }
+  /* Thumbnails: a small drawing of each design and shape. */
+  .mini {
+    width: 4rem;
+    height: 3rem;
+    background: repeating-linear-gradient(transparent 0 9px, var(--color-edge) 9px 12px) center / 2.5rem 2rem no-repeat;
+  }
+  .mini[data-mini="card"] { background-color: var(--color-plum-ink); border-radius: 6px; }
+  .mini[data-mini="outline"] { border: 2px solid var(--color-plum-ink); border-radius: 6px; }
+  .mini[data-mini="keepsake"] { border: 5px double var(--color-plum-ink); }
+  .mini[data-mini="arch"] { border: 2px solid var(--color-plum-ink); border-radius: 50% 50% 4px 4px / 1.5rem 1.5rem 4px 4px; }
+  .mini[data-mini="party"] {
+    border: 2px solid var(--color-plum-ink);
+    border-radius: 6px;
+    background: radial-gradient(circle, var(--color-tomato) 3px, transparent 3.5px) 0 2px / 12px 8px repeat-x;
+  }
+  .mini[data-mini="bubble"] { background-color: var(--color-plum-ink); border-radius: 1.25rem; }
+  .mini[data-mini="postcard"] {
+    border: 5px solid transparent;
+    border-image: repeating-linear-gradient(-45deg, var(--color-tomato) 0 5px, var(--color-paper) 5px 8px, var(--color-cobalt) 8px 13px, var(--color-paper) 13px 16px) 5;
+  }
+  .mini[data-mini="trail"] { border: 2px dashed var(--color-plum-ink); border-radius: 6px; }
+  .mini[data-mini="agenda"] { border-top: 4px solid var(--color-plum-ink); border-bottom: 1px solid var(--color-plum-ink); }
+  .mini[data-mini="columns"] {
+    border-top: 2px solid var(--color-plum-ink);
+    background: linear-gradient(var(--color-plum-ink) 0 0) 2px 8px / 1rem 4px no-repeat, repeating-linear-gradient(transparent 0 9px, var(--color-edge) 9px 12px) right 6px / 2.25rem 2rem no-repeat;
+  }
+  .mini-shape {
+    width: 3rem;
+    height: 3rem;
+    background: var(--color-plum-ink);
+  }
+  .mini-shape[data-mini-shape="rounded"] { border-radius: 10px; }
+  .mini-shape[data-mini-shape="polaroid"] { background: var(--color-plum-ink); border: 4px solid var(--color-paper); border-bottom-width: 12px; outline: 1px solid var(--color-edge); }
+  .mini-shape[data-mini-shape="double"] { border: 6px double var(--color-paper); outline: 2px solid var(--color-plum-ink); }
+  .mini-shape[data-mini-shape="arch"] { width: 2.25rem; border-radius: 999px 999px 3px 3px; }
+  .mini-shape[data-mini-shape="screen"] { height: 2.25rem; width: 3.5rem; border-radius: 8px; border: 3px solid var(--color-plum-ink); border-bottom-width: 9px; background: var(--color-edge); }
+  .mini-shape[data-mini-shape="circle"] { border-radius: 50%; }
+  .mini-shape[data-mini-shape="oval"] { width: 2.25rem; border-radius: 50%; }
+  .mini-shape[data-mini-shape="hexagon"] { height: 2.6rem; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+  .mini-shape[data-mini-shape="heart"] {
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 100C18 76 0 55 0 31 0 13 13 0 28 0c10 0 18 6 22 15C54 6 62 0 72 0c15 0 28 13 28 31 0 24-18 45-50 69z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  }
+  .mini-shape[data-mini-shape="blob"] { border-radius: 62% 38% 46% 54% / 55% 48% 52% 45%; }
+
+  .drop-spot {
+    border: 1px dashed var(--color-edge);
+    border-radius: var(--radius-sm);
+    padding: 0.125rem 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--color-soft-plum);
+  }
+  .drop-spot[data-over] {
+    border: 2px solid var(--color-plum-ink);
+    background: var(--color-marigold);
+    color: var(--color-plum-ink);
+    font-weight: 700;
+  }
+  .outline-item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    border: 2px solid var(--color-plum-ink);
+    border-radius: var(--radius-sm);
+    padding: 0.125rem 0.25rem;
+  }
+  .outline-item[data-over] {
+    background: var(--color-marigold);
+  }
+}

@@ -15,7 +15,7 @@ export function AttireFields({
 
   return (
     <fieldset className="grid min-w-0 gap-3">
-      <legend className="mb-1 text-[0.9375rem] font-bold">Attire (optional)</legend>
+      <legend className="sr-only">Attire (optional)</legend>
       <label className="field">
         Dress code
         <input className="input" name="dress_code" maxLength={200} placeholder="Semi-formal, garden party…" value={dressCode} onChange={(e) => onChange({ dress_code: e.target.value })} />

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageSections } from "@/components/PageSections";
+import { placedSections } from "@/components/PageSections";
 import { Poster } from "@/components/Poster";
 import { Status } from "@/components/Status";
 import { VenueMap } from "@/components/VenueMap";
@@ -10,7 +10,7 @@ import { mapLink } from "@/lib/maps";
 import { photoUrl, photoUrls } from "@/lib/photos";
 import { getEventBySlug, getGuest } from "@/lib/public";
 import { parseSections, sectionPaths } from "@/lib/sections";
-import { colourProps } from "@/lib/themes";
+import { colourProps, lookOf } from "@/lib/themes";
 import { Stub } from "./Stub";
 
 // The code in the address is the guest's key, so it must not leak through the referrer.
@@ -38,6 +38,7 @@ export default async function InvitationPage({ params }: PageProps<"/[slug]/[cod
   const mapsKey = process.env.NEXT_GOOGLE_API_KEY;
   const place = event.venue_place_id;
   const sections = parseSections(event.sections, event.id);
+  const extra = placedSections({ sections, photos: await photoUrls(sectionPaths(sections)), look: lookOf(event) });
 
   return (
     <main {...colourProps(event)} className="grid flex-1 bg-event text-on-event lg:grid-cols-[1fr_28rem]">
@@ -48,6 +49,7 @@ export default async function InvitationPage({ params }: PageProps<"/[slug]/[cod
           decor={(await photoUrls(event.decor_paths)).map((p) => p.url)}
           greeting={`Hi ${guest.name}, save the date.`}
           role={guest.special_role}
+          extra={extra}
           action={<a href="#reply" className="btn justify-self-start border-current lg:hidden">Reply</a>}
           map={
             place && (
@@ -60,8 +62,6 @@ export default async function InvitationPage({ params }: PageProps<"/[slug]/[cod
             )
           }
         />
-        <PageSections sections={sections} photos={await photoUrls(sectionPaths(sections))} />
-        <Colophon />
       </div>
       <div className="p-4 sm:p-8 lg:sticky lg:top-0 lg:max-h-dvh lg:self-start lg:overflow-y-auto">
         <section id="reply" aria-label="Your reply" className="rounded-md bg-paper p-6 text-plum-ink">
@@ -75,7 +75,9 @@ export default async function InvitationPage({ params }: PageProps<"/[slug]/[cod
             calendar={{ google: googleCalendarUrl(event, url), ics: `/${slug}/${code}/calendar.ics` }}
           />
         </section>
+        {extra.reply && <div className="pt-8">{extra.reply}</div>}
       </div>
+      <Colophon className="px-6 pb-6 sm:px-12 lg:col-start-1" />
     </main>
   );
 }

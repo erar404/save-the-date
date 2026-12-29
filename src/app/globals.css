@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./motion.css";
+@import "./sections.css";
 
 /* Tokens from DESIGN.md. Change them there first. */
 @theme {
@@ -213,6 +214,135 @@
     color: var(--color-soft-plum);
     font-size: 0.9375rem;
     font-weight: 400;
+  }
+  /* Feedback under the pointer, so it is clear what can be pressed. */
+  .btn:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+  .btn-primary:not(:disabled):hover {
+    background: var(--color-soft-plum);
+  }
+  .btn-secondary:not(:disabled):hover {
+    background: var(--color-mist);
+  }
+  .link:not(:disabled):hover {
+    text-decoration-thickness: 3px;
+  }
+  .input:not(:focus, :disabled):hover {
+    border-color: var(--color-plum-ink);
+  }
+  .input::placeholder {
+    color: var(--color-soft-plum);
+    opacity: 0.8;
+  }
+  /* Marked only after the person has had a go at it. */
+  .input:user-invalid {
+    border: 2px solid var(--color-error);
+  }
+  /* File boxes are large drop targets; the browser already accepts a dragged file here. */
+  .input[type="file"] {
+    min-height: 5.5rem;
+    border: 2px dashed var(--color-edge);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1rem;
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+  .input[type="file"]::file-selector-button {
+    margin-right: 1rem;
+    min-height: 44px;
+    border: 2px solid var(--color-plum-ink);
+    border-radius: var(--radius-pill);
+    background: var(--color-paper);
+    padding-inline: 1.25rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  /* Organizer screens sit on paper, where a ring in the button's own text colour can't be seen. */
+  .desk .btn-primary:focus-visible {
+    outline-color: var(--color-plum-ink);
+  }
+  .desk :is(input[type="radio"], input[type="checkbox"]) {
+    width: 1.2rem;
+    height: 1.2rem;
+    accent-color: var(--color-plum-ink);
+  }
+  .chip {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-pill);
+    padding: 0.25rem 1rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .chip:not([aria-pressed="true"], [aria-current]):hover {
+    background: var(--color-mist);
+  }
+  .chip[aria-pressed="true"],
+  .chip[aria-current] {
+    border-color: var(--color-plum-ink);
+    background: var(--color-plum-ink);
+    color: var(--color-paper);
+  }
+  .stepper {
+    display: flex;
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-sm);
+  }
+  .stepper:focus-within {
+    border-color: var(--color-plum-ink);
+  }
+  .stepper button {
+    min-width: 46px;
+    min-height: 46px;
+    background: var(--color-mist);
+    font-size: 1.375rem;
+    line-height: 1;
+  }
+  .stepper button:focus-visible,
+  .stepper input:focus-visible {
+    outline-offset: -3px;
+  }
+  .stepper input {
+    width: 100%;
+    min-width: 2.5rem;
+    background: var(--color-paper);
+    text-align: center;
+    font-size: 1.0625rem;
+    font-weight: 400;
+    appearance: textfield;
+  }
+  .stepper input::-webkit-inner-spin-button {
+    appearance: none;
+  }
+  /* A fixed start to an address, joined to the box where the rest is typed. */
+  .affix {
+    display: flex;
+    align-items: stretch;
+  }
+  .affix > span {
+    display: flex;
+    max-width: 45%;
+    align-items: center;
+    overflow: hidden;
+    border: 1px solid var(--color-edge);
+    border-right: 0;
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+    background: var(--color-mist);
+    padding-inline: 0.75rem;
+    font-weight: 400;
+    white-space: nowrap;
+    direction: rtl;
+  }
+  .affix bdi {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .affix > .input {
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   }
   .perforation {
     border-top: 3px dashed var(--color-edge);
@@ -482,4 +612,8 @@
     background: var(--color-marigold);
     color: var(--color-plum-ink);
   }
+}
+
+:is([data-layout="center"], [data-layout="frame"], [data-layout="arch"], [data-layout="ticket"]) > a.btn {
+  justify-self: center;
 }

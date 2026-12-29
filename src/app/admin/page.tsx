@@ -4,6 +4,8 @@ import { LinkPending } from "@/components/LinkPending";
 import { ActionForm } from "@/components/ActionForm";
 import { AdminList } from "@/components/AdminList";
 import { AdminShell } from "@/components/AdminShell";
+import { Finder } from "@/components/fields";
+import { requireEnv } from "@/lib/env";
 import { requireWebAdmin } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -46,13 +48,19 @@ export default async function WebAdminPage() {
 
   return (
     <AdminShell viewer={viewer}>
-      <div className="grid gap-12 lg:grid-cols-[1fr_20rem]">
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <section className="grid content-start gap-4">
           <h1 className="text-3xl">Events</h1>
           {list.length === 0 && <p>No events yet. Create the first one.</p>}
-          <ul>
-            {list.map((event) => (
-              <li key={event.id} className="border-b border-edge py-4">
+          <Finder
+            label="Find an event"
+            empty="No events match."
+            groups={["Current", "Archived"]}
+            items={list.map((event) => ({
+              id: event.id,
+              group: event.archived_at ? "Archived" : "Current",
+              words: `${event.name} ${event.slug} ${event.event_admins.map((a) => a.profiles.email).join(" ")}`,
+              node: (
                 <div className="flex items-start gap-3">
                   <span {...colourProps(event)} aria-hidden className="mt-1.5 size-4 shrink-0 rounded-sm border border-edge bg-event" />
                   <div className="min-w-0 flex-1">
@@ -61,8 +69,9 @@ export default async function WebAdminPage() {
                       {formatDate(event.event_date)} · /{event.slug} · {event.archived_at ? "archived" : event.status}
                     </p>
                     <p className="hint">{summary(event.guests)}</p>
+                    <div className="flex flex-wrap items-start gap-x-6">
                     {!event.archived_at && <Link className="link gap-2" href={`/events/${event.id}`}>Open event<LinkPending /></Link>}
-                    <details>
+                    <details className="open:w-full">
                       <summary className="link">Admins, archive and delete</summary>
                       <div className="grid gap-6 py-3">
                         <AdminList eventId={event.id} canChange admins={event.event_admins.map((a) => a.profiles)} />
@@ -74,32 +83,33 @@ export default async function WebAdminPage() {
                         <ActionForm action={deleteEvent.bind(null, event.id)} submit="Delete for good" variant="secondary">
                           <label className="field">
                             To delete, type the event name: {event.name}
-                            <input className="input" name="confirm" autoComplete="off" required />
+                            <input className="input" name="confirm" autoComplete="off" placeholder={event.name} required />
                             <span className="hint">This removes its guests, replies and photo. It can&apos;t be undone.</span>
                           </label>
                         </ActionForm>
                       </div>
                     </details>
+                    </div>
                   </div>
                 </div>
-              </li>
-            ))}
-          </ul>
+              ),
+            }))}
+          />
         </section>
 
         <div className="grid content-start gap-10">
           <section className="grid gap-3">
             <h2 className="text-xl">New event</h2>
-            <NewEventForm />
+            <NewEventForm site={new URL(requireEnv("APP_URL")).host} />
           </section>
           <section className="grid gap-3">
             <h2 className="text-xl">Web admins</h2>
             <ul className="grid gap-2">
               {webAdmins.data.map((admin) => (
-                <li key={admin.id} className="grid gap-1 border-b border-edge pb-2">
+                <li key={admin.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-edge pb-2">
                   <span className="break-all">{admin.email}</span>
                   {webAdmins.data.length > 1 && (
-                    <ActionForm action={removeWebAdmin.bind(null, admin.id)} submit="Remove" variant="secondary" />
+                    <ActionForm action={removeWebAdmin.bind(null, admin.id)} submit="Remove" variant="secondary" className="flex flex-wrap items-center gap-2" />
                   )}
                 </li>
               ))}
@@ -107,7 +117,7 @@ export default async function WebAdminPage() {
             <ActionForm action={addWebAdmin} submit="Add web admin" variant="secondary">
               <label className="field">
                 Email
-                <input className="input" type="email" name="email" required />
+                <input className="input" type="email" name="email" placeholder="name@example.com" autoComplete="off" required />
               </label>
             </ActionForm>
           </section>

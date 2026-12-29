@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 import { Notice } from "@/components/ui";
 import { DEFAULT_MESSAGE, DEFAULT_SUBJECT, inviteEmail } from "@/lib/email";
 import { formatDate, formatTime } from "@/lib/format";
@@ -12,6 +12,18 @@ export function EmailEditor({ event, link, sampleRole }: { event: EventRow; link
   const [subject, setSubject] = useState(event.email_subject ?? DEFAULT_SUBJECT);
   const [message, setMessage] = useState(event.email_message ?? DEFAULT_MESSAGE);
   const [state, save, pending] = useActionState(saveEmail.bind(null, event.id), {} as FormState);
+  const box = useRef<HTMLTextAreaElement>(null);
+  const insert = (word: string) => {
+    const area = box.current!;
+    const { selectionStart: from, selectionEnd: to } = area;
+    const next = message.slice(0, from) + word + message.slice(to);
+    if (next.length > 1000) return;
+    setMessage(next);
+    requestAnimationFrame(() => {
+      area.focus();
+      area.setSelectionRange(from + word.length, from + word.length);
+    });
+  };
   const look = lookOf(event);
   const preview = inviteEmail({
     guest: "Sam",
@@ -43,9 +55,15 @@ export function EmailEditor({ event, link, sampleRole }: { event: EventRow; link
         </label>
         <label className="field">
           Message
-          <textarea className="input" name="message" rows={8} maxLength={1000} value={message} onChange={(e) => setMessage(e.target.value)} />
+          <textarea className="input" name="message" ref={box} rows={8} maxLength={1000} value={message} onChange={(e) => setMessage(e.target.value)} />
           <span className="hint">{message.length} of 1000</span>
         </label>
+        <div role="group" aria-label="Quick inserts" className="flex flex-wrap items-center gap-2">
+          <span aria-hidden className="hint">Insert:</span>
+          {[["{guest}", "Guest's name"], ["{event}", "Event name"], ["{role}", "Special role"]].map(([word, label]) => (
+            <button key={word} type="button" className="chip" onClick={() => insert(word)}>{label}</button>
+          ))}
+        </div>
         <p className="hint">
           Write {"{guest}"} for the guest&apos;s name, {"{event}"} for the event name and {"{role}"} for their special role. The
           greeting, date, venue and each guest&apos;s personal link are added for you. Sam is shown as {sampleRole} to
@@ -66,7 +84,7 @@ export function EmailEditor({ event, link, sampleRole }: { event: EventRow; link
         <p className="break-words"><strong>From:</strong> {event.name}</p>
         <p className="break-words"><strong>Subject:</strong> {preview.subject}</p>
         {/* Sandboxed with nothing allowed: it only shows the letter. */}
-        <iframe title="Email preview" sandbox="" srcDoc={preview.html} className="h-176 w-full rounded-md border border-edge" />
+        <iframe title="Email preview" sandbox="" srcDoc={preview.html} className="h-152 w-full rounded-md border border-edge" />
       </section>
     </div>
   );

@@ -3,6 +3,7 @@ import { formatDate, formatTime } from "@/lib/format";
 import { Art } from "./Art";
 import { Attire } from "./Attire";
 import { lookOf, themeOf } from "@/lib/themes";
+import type { Place } from "@/lib/designs";
 
 export type PosterEvent = {
   name: string;
@@ -29,6 +30,7 @@ export function Poster({
   teaser = false,
   action,
   map,
+  extra = {},
   preview = false,
 }: {
   event: PosterEvent;
@@ -43,6 +45,8 @@ export function Poster({
   action?: React.ReactNode;
   /** Where the venue is, below the details. */
   map?: React.ReactNode;
+  /** The organizer's page sections, each in its chosen spot. */
+  extra?: Partial<Record<Place, React.ReactNode>>;
   preview?: boolean;
 }) {
   const long = event.name.length > 32;
@@ -61,6 +65,7 @@ export function Poster({
       {!themed && <div className="trim" aria-hidden />}
       {/* The key replays the entrance when the organizer changes the design or colours. */}
       <Art key={look.id} id={look.motif} svg={look.art} />
+      {extra.top}
       <div className="hero grid gap-5">
         {greeting && <p className="text-xl font-bold">{greeting}</p>}
         {role && <p className="role">Your role: {role}</p>}
@@ -78,10 +83,14 @@ export function Poster({
           )}
         </div>
       </div>
+      {extra.headline}
       {action}
       {!teaser && event.message && <p className="max-w-[65ch] whitespace-pre-line">{event.message}</p>}
+      {extra.message}
       {map}
+      {extra.map}
       {!teaser && <Attire dressCode={event.dress_code} attire={event.attire} />}
+      {extra.attire}
       {photo && (
         <LoadingImage src={photo} alt={event.photo_alt ?? ""} className="max-h-[70vh] w-full max-w-xl rounded-md object-cover" />
       )}
@@ -92,6 +101,7 @@ export function Poster({
           ))}
         </div>
       )}
+      {extra.end}
     </div>
   );
 }

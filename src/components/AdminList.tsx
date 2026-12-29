@@ -27,7 +27,7 @@ export function AdminList({ eventId, admins, canChange }: { eventId: string; adm
         <ActionForm action={addEventAdmin.bind(null, eventId)} submit="Add admin" variant="secondary">
           <label className="field">
             Add an admin by email
-            <input className="input" type="email" name="email" required />
+            <input className="input" type="email" name="email" placeholder="name@example.com" autoComplete="off" required />
           </label>
         </ActionForm>
       )}

@@ -6,7 +6,7 @@ import { slugify } from "@/lib/format";
 import type { FormState } from "@/lib/types";
 import { createEvent } from "./actions";
 
-export function NewEventForm() {
+export function NewEventForm({ site }: { site: string }) {
   const [slug, setSlug] = useState("");
   const [edited, setEdited] = useState(false);
 
@@ -28,6 +28,8 @@ export function NewEventForm() {
         <input
           className="input"
           name="name"
+          placeholder="Ana and Ben's wedding"
+          autoComplete="off"
           maxLength={80}
           required
           onChange={(e) => !edited && setSlug(slugify(e.target.value))}
@@ -35,19 +37,22 @@ export function NewEventForm() {
       </label>
       <label className="field">
         Custom address
-        <input
-          className="input"
-          name="slug"
-          value={slug}
-          required
-          maxLength={50}
-          aria-describedby="slug-hint"
-          onChange={(e) => {
-            setEdited(true);
-            setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"));
-          }}
-        />
-        <span id="slug-hint" className="hint break-all">Guests will see /{slug || "your-event"}</span>
+        <span className="affix">
+          <span aria-hidden><bdi>{site}/</bdi></span>
+          <input
+            className="input"
+            name="slug"
+            value={slug}
+            placeholder="ana-and-ben"
+            required
+            maxLength={50}
+            onChange={(e) => {
+              setEdited(true);
+              setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"));
+            }}
+          />
+        </span>
+        <span className="hint">Filled in from the name. Change it if you like.</span>
       </label>
       <label className="field">
         Date
@@ -55,7 +60,7 @@ export function NewEventForm() {
       </label>
       <label className="field">
         First event admin&apos;s email
-        <input className="input" type="email" name="email" required />
+        <input className="input" type="email" name="email" placeholder="name@example.com" autoComplete="off" required />
       </label>
     </ActionForm>
   );

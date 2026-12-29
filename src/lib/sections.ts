@@ -1,13 +1,16 @@
-/** Optional blocks below the invitation. Pure, so it can be tested. */
+/** Optional blocks on the invitation. Pure, so it can be tested. */
+
+import { DESIGNS, PLACES, SHAPES, type Design, type Place, type Shape } from "./designs.ts";
+import { parseBlocks, type Block } from "./richtext.ts";
 
 export const MAX_SECTIONS = 8;
 export const MAX_SLIDES = 12;
 
 export type Slide = { path: string; caption: string };
-export type Section = { id: string; title: string } & (
-  | { type: "text"; body: string }
-  | { type: "slider"; photos: Slide[] }
-  | { type: "media"; mode: "video" | "music"; videoId: string }
+export type Section = { id: string; title: string; place: Place; design: Design } & (
+  | { type: "text"; body: Block[] }
+  | { type: "slider"; photos: Slide[]; shape: Shape }
+  | { type: "media"; mode: "video" | "music"; videoId: string; shape: Shape }
 );
 export type SectionType = Section["type"];
 
@@ -36,6 +39,16 @@ export function youtubeId(input: string) {
   return id && isVideoId(id) ? id : null;
 }
 
+/** A stored or submitted choice, or the fallback when it isn't one of the known ones. */
+export const pick = <K extends string>(all: Record<K, unknown>, value: unknown, fallback: K): K =>
+  typeof value === "string" && Object.hasOwn(all, value) ? (value as K) : fallback;
+
+/** A video's player must never be cut into, so only frames that go around it are offered for one. */
+export const videoShape = (value: unknown): Shape => {
+  const shape = pick(SHAPES, value, "rounded");
+  return SHAPES[shape].video ? shape : "rounded";
+};
+
 const str = (value: unknown, max: number) => (typeof value === "string" ? value.slice(0, max) : "");
 
 /**
@@ -47,22 +60,28 @@ export function parseSections(raw: unknown, eventId: string): Section[] {
   return raw.slice(0, MAX_SECTIONS).flatMap((item): Section[] => {
     const s = (item ?? {}) as Record<string, unknown>;
     if (typeof s.id !== "string" || !s.id) return [];
-    const base = { id: s.id, title: str(s.title, 80) };
-    if (s.type === "text") return [{ ...base, type: "text", body: str(s.body, 2000) }];
+    const base = { id: s.id, title: str(s.title, 80), place: pick(PLACES, s.place, "end"), design: pick(DESIGNS, s.design, "plain") };
+    if (s.type === "text") return [{ ...base, type: "text", body: parseBlocks(s.body) }];
     if (s.type === "media")
-      return [{ ...base, type: "media", mode: s.mode === "music" ? "music" : "video", videoId: isVideoId(String(s.videoId)) ? String(s.videoId) : "" }];
+      return [{ ...base, type: "media", mode: s.mode === "music" ? "music" : "video", videoId: isVideoId(String(s.videoId)) ? String(s.videoId) : "", shape: videoShape(s.shape) }];
     if (s.type !== "slider" || !Array.isArray(s.photos)) return [];
     const photos = s.photos.slice(0, MAX_SLIDES).flatMap((p: { path?: unknown; caption?: unknown }) =>
       typeof p?.path === "string" && p.path.startsWith(`${eventId}/`) && !p.path.includes("..")
         ? [{ path: p.path, caption: str(p.caption, 120) }]
         : [],
     );
-    return [{ ...base, type: "slider", photos }];
+    return [{ ...base, type: "slider", photos, shape: pick(SHAPES, s.shape, "rounded") }];
   });
 }
+
+/** Top of the page first, so the list reads the way the invitation does. */
+export const inPageOrder = (sections: Section[]) => {
+  const order = Object.keys(PLACES);
+  return sections.toSorted((a, b) => order.indexOf(a.place) - order.indexOf(b.place));
+};
 
 export const sectionPaths = (sections: Section[]) => sections.flatMap((s) => (s.type === "slider" ? s.photos.map((p) => p.path) : []));
 
 /** Whether there is anything to show a guest. */
 export const hasContent = (s: Section) =>
-  s.type === "text" ? !!(s.title || s.body) : s.type === "slider" ? s.photos.length > 0 : !!s.videoId;
+  s.type === "text" ? !!(s.title || s.body.length) : s.type === "slider" ? s.photos.length > 0 : !!s.videoId;

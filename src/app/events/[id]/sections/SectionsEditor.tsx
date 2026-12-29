@@ -1,15 +1,20 @@
 "use client";
 
-import { startTransition, useActionState, useState, useTransition } from "react";
-import { PageSections } from "@/components/PageSections";
+import { startTransition, useActionState, useOptimistic, useState, useTransition } from "react";
+import { placedSections } from "@/components/PageSections";
+import { Poster, type PosterEvent } from "@/components/Poster";
 import { Busy } from "@/components/Loading";
 import { Notice } from "@/components/ui";
-import { MAX_SECTIONS, MAX_SLIDES, SECTION_NAMES, type Section, type SectionType } from "@/lib/sections";
+import { inPageOrder, MAX_SECTIONS, MAX_SLIDES, SECTION_NAMES, type Section, type SectionType } from "@/lib/sections";
 import { shrink } from "@/lib/shrink";
-import { colourProps } from "@/lib/themes";
+import type { Place } from "@/lib/designs";
+import { colourProps, themeOf, type Occasion } from "@/lib/themes";
 import type { FormState } from "@/lib/types";
 import type { Video } from "@/lib/youtube";
-import { addSection, addSlide, findVideos, moveSection, removeSection, removeSlide, saveSection } from "./actions";
+import { addSection, addSlide, findVideos, placeSection, removeSection, removeSlide, saveSection } from "./actions";
+import { Outline } from "./Outline";
+import { DesignPicker, ShapePicker } from "./Pickers";
+import { RichEditor } from "./RichEditor";
 
 type Photo = { path: string; url: string };
 
@@ -168,16 +173,16 @@ function SectionForm({
   eventId,
   section,
   index,
-  count,
   photos,
   canSearch,
+  occasion,
 }: {
   eventId: string;
   section: Section;
   index: number;
-  count: number;
   photos: Photo[];
   canSearch: boolean;
+  occasion?: Occasion;
 }) {
   const [state, save, saving] = useActionState(saveSection.bind(null, eventId, section.id), {} as FormState);
   const [other, setOther] = useState<FormState>({});
@@ -197,27 +202,16 @@ function SectionForm({
           startTransition(() => save(data));
         }}
       >
-        <div className="flex flex-wrap items-center gap-x-4">
-          <h2 className="text-xl">{name}</h2>
-          <button type="button" className="link ml-auto" disabled={busy || index === 0} onClick={() => run(() => moveSection(eventId, section.id, -1))}>
-            Move up
-          </button>
-          <button type="button" className="link" disabled={busy || index === count - 1} onClick={() => run(() => moveSection(eventId, section.id, 1))}>
-            Move down
-          </button>
-        </div>
+        <h2 className="text-xl">{name}</h2>
         <label className="field">
           Heading (optional)
           <input className="input" name="title" defaultValue={section.title} maxLength={80} />
         </label>
-        {section.type === "text" && (
-          <label className="field">
-            Text
-            <textarea className="input" name="body" rows={6} defaultValue={section.body} maxLength={2000} />
-          </label>
-        )}
+        {section.type === "text" && <RichEditor name="body" initial={section.body} />}
         {section.type === "slider" && <Slides eventId={eventId} section={section} photos={photos} />}
         {section.type === "media" && <VideoFields eventId={eventId} section={section} canSearch={canSearch} />}
+        {section.type !== "text" && <ShapePicker value={section.shape} occasion={occasion} forVideo={section.type === "media"} />}
+        <DesignPicker value={section.design} occasion={occasion} />
         <div className="flex flex-wrap items-center gap-4">
           <button type="submit" className="btn btn-primary" disabled={saving} aria-busy={saving}>{saving ? "Saving…" : "Save section"}</button>
           {asking ? (
@@ -242,26 +236,54 @@ export function SectionsEditor({
   sections,
   photos,
   look,
+  event,
+  photo,
+  decor,
   canSearch,
 }: {
   eventId: string;
   sections: Section[];
   photos: Photo[];
-  look: { ink: string; theme: string | null; palette: string | null };
+  look: { bg: string; fg: string };
+  event: PosterEvent;
+  photo: string | null;
+  decor: string[];
   canSearch: boolean;
 }) {
   const [state, setState] = useState<FormState>({});
   const [adding, start] = useTransition();
+  const [moving, move] = useTransition();
+  // Shows a move at once, while the server saves it.
+  const [shown, preview] = useOptimistic(sections, (list: Section[], to: { id: string; place: Place; before: string | null }) => {
+    const section = list.find((s) => s.id === to.id)!;
+    const rest = list.filter((s) => s.id !== to.id);
+    const at = rest.findIndex((s) => s.id === to.before);
+    rest.splice(at < 0 ? rest.length : at, 0, { ...section, place: to.place });
+    return inPageOrder(rest);
+  });
+  const place = (id: string, spot: Place, before: string | null) =>
+    move(async () => {
+      preview({ id, place: spot, before });
+      setState(await placeSection(eventId, id, spot, before));
+    });
+  const occasion = themeOf(event)?.occasion;
+  const extra = placedSections({ sections: shown, photos, look, headings: "p" });
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
-      <div className="grid min-w-0 content-start gap-4">
-        <p className="max-w-prose">
-          Optional extras shown below the invitation on each guest&apos;s link. On a published event, saved changes appear right away.
-        </p>
+    <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:grid-rows-[auto_auto_1fr]">
+      <p className="max-w-prose lg:col-start-1">
+        Optional extras on each guest&apos;s link. On a published event, saved changes appear right away.
+      </p>
+      {shown.length > 0 && (
+        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <Outline sections={shown} busy={moving} onPlace={place} />
+        </div>
+      )}
+      <div className="grid min-w-0 content-start gap-6 lg:col-start-1 lg:row-span-2 lg:row-start-2">
+        {state.error && <Notice error={state.error} />}
         <ul className="grid gap-6">
-          {sections.map((section, i) => (
-            <SectionForm key={section.id} eventId={eventId} section={section} index={i} count={sections.length} photos={photos} canSearch={canSearch} />
+          {shown.map((section, i) => (
+            <SectionForm key={section.id} eventId={eventId} section={section} index={i} photos={photos} canSearch={canSearch} occasion={occasion} />
           ))}
         </ul>
         {sections.length < MAX_SECTIONS ? (
@@ -276,13 +298,14 @@ export function SectionsEditor({
           <p className="hint">That&apos;s all {MAX_SECTIONS} sections.</p>
         )}
         {adding && <Busy label="Adding…" />}
-        {state.error && <Notice error={state.error} />}
       </div>
 
-      <section aria-label="Preview of saved sections" className="min-w-0">
-        <div {...colourProps(look)} className="grid min-w-0 gap-4 rounded-md bg-event p-6 text-on-event">
+      <section aria-label="Preview of saved sections" className="min-w-0 lg:col-start-2 lg:row-start-3">
+        <div {...colourProps(event)} className="grid min-w-0 gap-4 rounded-md bg-event p-4 text-on-event lg:sticky lg:top-16 lg:max-h-[80vh] lg:overflow-y-auto">
           <p className="font-bold">Preview of saved sections</p>
-          <PageSections sections={sections} photos={photos} headings="p" />
+          <Poster preview event={event} photo={photo} decor={decor} greeting="Hi Sam, save the date." extra={extra} />
+          <p className="rounded-md bg-paper p-4 text-center font-bold text-plum-ink">Reply card</p>
+          {extra.reply}
         </div>
       </section>
     </div>

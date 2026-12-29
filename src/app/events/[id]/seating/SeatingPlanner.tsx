@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { Stepper } from "@/components/fields";
 import { Busy } from "@/components/Loading";
 import { Notice } from "@/components/ui";
 import { autoAssign, MAX_SEATS, MAX_TABLES, splitParties, type Person, type Place, type Plan, type Table } from "@/lib/seating";
@@ -92,41 +93,34 @@ export function SeatingPlanner({ eventId, people, initial }: { eventId: string; 
         <p className="font-bold text-error">You need {people.length - chairs} more {people.length - chairs === 1 ? "chair" : "chairs"}.</p>
       )}
 
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_25rem] lg:items-start">
+      <div className="grid min-w-0 gap-8">
       <section aria-labelledby="tables-heading" className="grid gap-3">
         <h2 id="tables-heading" className="text-xl">Tables</h2>
         <div className="flex flex-wrap items-end gap-3">
-          <label className="field w-32">
-            Tables to add
-            <input className="input" type="number" min={1} max={MAX_TABLES} value={count} onChange={(e) => setCount(e.target.value)} />
-          </label>
-          <label className="field w-32">
-            Seats at each
-            <input className="input" type="number" min={1} max={MAX_SEATS} value={size} onChange={(e) => setSize(e.target.value)} />
-          </label>
+          <Stepper label="Tables to add" min={1} max={MAX_TABLES} value={count} onValue={setCount} />
+          <Stepper label="Seats at each" min={1} max={MAX_SEATS} value={size} onValue={setSize} />
           <button type="button" className="btn btn-secondary" disabled={plan.tables.length >= MAX_TABLES} onClick={addTables}>Add tables</button>
         </div>
         {plan.tables.length > 0 && (
-          <ul aria-label="Tables" className="grid gap-x-6 gap-y-3 md:grid-cols-2">
+          <ul aria-label="Tables" className="grid gap-3">
             {plan.tables.map((table, i) => (
               <li key={table.id} className="flex flex-wrap items-end gap-3">
-                <label className="field min-w-32 flex-1">
+                <label className="field w-full sm:w-auto sm:flex-1">
                   Name of table {i + 1}
                   <input className="input" maxLength={40} value={table.name} onChange={(e) => editTable(table.id, { name: e.target.value })} />
                 </label>
-                <label className="field w-24">
-                  Seats<span className="sr-only"> at table {i + 1}</span>
-                  <input
-                    className="input"
-                    type="number"
-                    min={1}
-                    max={MAX_SEATS}
-                    value={table.seats}
-                    onChange={(e) => {
-                      const seats = Math.trunc(Number(e.target.value));
-                      if (seats >= 1 && seats <= MAX_SEATS) editTable(table.id, { seats });
-                    }}
-                  />
-                </label>
+                <Stepper
+                  label={<>Seats<span className="sr-only"> at table {i + 1}</span></>}
+                  className="w-36"
+                  min={1}
+                  max={MAX_SEATS}
+                  value={table.seats}
+                  onValue={(value) => {
+                    const seats = Math.trunc(Number(value));
+                    if (seats >= 1 && seats <= MAX_SEATS) editTable(table.id, { seats });
+                  }}
+                />
                 <button type="button" className="link" onClick={() => removeTable(table.id)}>
                   Remove<span className="sr-only"> table {i + 1}</span>
                 </button>
@@ -159,7 +153,9 @@ export function SeatingPlanner({ eventId, people, initial }: { eventId: string; 
         </section>
       )}
 
-      <section aria-labelledby="seats-heading" className="grid gap-4">
+      </div>
+
+      <section aria-labelledby="seats-heading" className="grid min-w-0 content-start gap-4">
         <h2 id="seats-heading" className="text-xl">Who sits where</h2>
         <fieldset className="flex flex-wrap gap-x-6">
           <legend className="sr-only">How to assign seats</legend>
@@ -243,6 +239,7 @@ export function SeatingPlanner({ eventId, people, initial }: { eventId: string; 
           </>
         )}
       </section>
+      </div>
 
       <div className="sticky bottom-0 flex flex-wrap items-center gap-4 border-t border-edge bg-paper py-3">
         <button

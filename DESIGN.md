@@ -194,11 +194,41 @@ Full-bleed event ink, huge event name, date, venue and the host's message. An op
 ### Tear-off Stub (home page only)
 The tool's front door: a stub on a perforated line that bends and tears tooth by tooth when pulled, then falls away to show how it works. A button does the same without dragging. With reduced motion it swaps at once; without JavaScript the text is simply shown.
 
-### Page Sections\nOptional blocks under the invitation, in the order the organizer sets: text, a picture slider (never moves by itself) and a YouTube player, shown full width or as a compact music player. Nothing plays until the guest presses play.\n\n### Attire\nOptional. A dress code line and up to six colours, each shown as a round swatch with who wears it and the colour's name, so nothing depends on seeing colour.\n\n### Venue Map\nOptional. The organizer searches Google Maps and can rename the venue; guests see an embedded map with an \"Open in Google Maps\" link below the details. The map is Google's and is not restyled.\n\n### Special Role\nOptional, per guest. On the invitation and in the email it reads \"Your role: ...\" in an outlined pill under the greeting. Suggestions follow the theme's occasion; any wording is allowed.\n\n### Decoration Photos
+### Page Sections
+Optional blocks an organizer places anywhere on the invitation: above the headline, between its parts, or below the reply card. They are moved by dragging in a page outline, or with arrow buttons.
+
+- **Text** is formatted with headings, lists, quotes, bold, italic, size, lettering, alignment, colour and links. A chosen colour is always adjusted until it reads on its background. Stored as plain data, never HTML.
+- **Picture slider** moves on every five seconds. It holds still on hover, keyboard focus, Pause, or reduced motion.
+- **Video or music** is a YouTube player. Nothing plays until the guest presses play.
+
+Each block has a layout design (the ones suited to the event's occasion are offered first, and a new block starts in one of them) drawn from the invitation's own two colours. Pictures can be cut to a shape; a video player is only framed, never cut or covered.
+
+### Attire
+Optional. A dress code line and up to six colours, each shown as a round swatch with who wears it and the colour's name, so nothing depends on seeing colour.
+
+### Venue Map
+Optional. The organizer searches Google Maps and can rename the venue; guests see an embedded map with an "Open in Google Maps" link below the details. The map is Google's and is not restyled.
+
+### Special Role
+Optional, per guest. On the invitation and in the email it reads "Your role: ..." in an outlined pill under the greeting. Suggestions follow the theme's occasion; any wording is allowed.
+
+### Decoration Photos
 Up to six snapshots with a Paper border, set slightly askew below the details. Never behind text, and left out of screen readers.
 
-### Seating\nOrganizers add tables, then either let the app seat everyone who said yes (keeping each party together) or pick every seat themselves. An optional floor view draws each table from above with its chairs; initials mark taken ones. Every move can also be made from the list below it, so the drawing is never the only way. Guests don't see the plan.\n\n### Organizer Guest List
+### Seating
+Organizers add tables, then either let the app seat everyone who said yes (keeping each party together) or pick every seat themselves. An optional floor view draws each table from above with its chairs; initials mark taken ones. Every move can also be made from the list below it, so the drawing is never the only way. Guests don't see the plan.
+
+### Organizer Guest List
 A list, not a metrics dashboard. One plain sentence summarises it ("42 coming, including 11 plus-ones. 18 haven't replied."), followed by a table with reply filters. On phones each row stacks.
+
+### Organizer Controls
+Numbers have a minus and a plus button. Common answers (roles, reply-by dates, email placeholders) are tappable chips, and anything else can still be typed. File boxes are large dashed drop areas. An address box shows the site's name joined to the part being typed.
+
+### Finding the Way
+The event header lists what is left before guests have their links and marks the next step; it goes once everything is done. Long forms have a jump bar at the top and keep Save pinned at the bottom.
+
+### Screen Layout
+Organizer screens share one centred column (72rem) that the top bar and footer line up with. An event's header is the name and guest page links on one line, a one-line checklist, then one row of tabs that slides sideways on phones and stays at the top on larger screens. Editors put the work on the left and what it affects on the right (preview, outline, people); on phones these stack. Single-message screens share one narrow centred column.
 
 ### Navigation
 Admin only: a simple top bar with the event switcher, then tabs for Invitation, Guests and Admins. Invitations have no navigation.

@@ -26,7 +26,9 @@ export function ActionForm({
   const form = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    if (state.ok && resetOnOk) form.current?.reset();
+    if (!state.ok || !resetOnOk) return;
+    form.current?.reset();
+    form.current?.querySelector<HTMLElement>("[data-refocus]")?.focus();
   }, [state, resetOnOk]);
 
   return (

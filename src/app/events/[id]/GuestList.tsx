@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { ActionForm } from "@/components/ActionForm";
+import { Stepper, Suggested } from "@/components/fields";
 import { Busy } from "@/components/Loading";
 import { Notice } from "@/components/ui";
 import { readGuestCsv, type ImportRow } from "@/lib/format";
@@ -15,25 +16,20 @@ const FILTERS = {
   "No reply": (g: GuestRow) => !g.reply,
 } as const;
 
-function GuestFields({ guest }: { guest?: GuestRow }) {
+function GuestFields({ guest, roles }: { guest?: GuestRow; roles: string[] }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_8rem]">
-      <label className="field">
+    <div className="grid gap-4 sm:grid-cols-2">
+      <label className="field content-start">
         Name
-        <input className="input" name="name" defaultValue={guest?.name} maxLength={120} required />
+        <input className="input" name="name" defaultValue={guest?.name} maxLength={120} placeholder="Maria Santos" autoComplete="off" data-refocus={guest ? undefined : true} required />
       </label>
-      <label className="field">
+      <label className="field content-start">
         Email (optional)
-        <input className="input" type="email" name="email" defaultValue={guest?.email ?? ""} />
+        <input className="input" type="email" name="email" defaultValue={guest?.email ?? ""} placeholder="maria@example.com" autoComplete="off" />
+        <span className="hint">Needed only if you want to email their link.</span>
       </label>
-      <label className="field">
-        Special role (optional)
-        <input className="input" name="role" list="guest-roles" defaultValue={guest?.special_role ?? ""} maxLength={60} autoComplete="off" />
-      </label>
-      <label className="field">
-        Plus-ones
-        <input className="input" type="number" name="limit" min={0} max={10} defaultValue={guest?.plus_one_limit ?? 1} />
-      </label>
+      <Suggested label="Special role (optional)" options={roles.slice(0, 6)} name="role" list="guest-roles" defaultValue={guest?.special_role ?? ""} maxLength={60} autoComplete="off" />
+      <Stepper label="Plus-ones" name="limit" min={0} max={10} defaultValue={guest?.plus_one_limit ?? 1} />
     </div>
   );
 }
@@ -71,7 +67,7 @@ function Confirmed({ label, name, question, run }: { label: string; name?: strin
 /** On narrow screens each row stacks, and every cell names itself. */
 const CELL = "px-3 py-2 align-top max-md:grid max-md:grid-cols-[7rem_minmax(0,1fr)] max-md:gap-2 max-md:px-0 max-md:py-1 max-md:before:font-bold max-md:before:content-[attr(data-label)]";
 
-function Row({ eventId, guest, link, canEmail }: { eventId: string; guest: GuestRow; link: string; canEmail: boolean }) {
+function Row({ eventId, guest, link, canEmail, roles }: { eventId: string; guest: GuestRow; link: string; canEmail: boolean; roles: string[] }) {
   const [copied, setCopied] = useState<FormState>({});
   const [editing, setEditing] = useState(false);
   const status = !guest.reply ? "No reply" : guest.reply.attending ? "Coming" : "Not coming";
@@ -111,7 +107,7 @@ function Row({ eventId, guest, link, canEmail }: { eventId: string; guest: Guest
           </span>
         </td>
         <td role="cell" className="px-3 py-1 align-top max-md:block max-md:px-0">
-          <div className="flex flex-wrap items-center gap-x-4">
+          <div className="flex flex-wrap items-center gap-x-4 md:flex-nowrap md:whitespace-nowrap">
             <button
               type="button"
               className="link"
@@ -145,7 +141,7 @@ function Row({ eventId, guest, link, canEmail }: { eventId: string; guest: Guest
           <td role="cell" colSpan={6} className="p-3 max-md:block">
             <div className="grid gap-4">
               <ActionForm action={updateGuest.bind(null, eventId, guest.id)} submit="Save" resetOnOk={false}>
-                <GuestFields guest={guest} />
+                <GuestFields guest={guest} roles={roles} />
               </ActionForm>
               <div className="flex flex-wrap gap-x-6">
                 <Confirmed label="Make a new link" question="The old link will stop working. Continue?" run={() => regenerateLink(eventId, guest.id)} />
@@ -233,6 +229,9 @@ function Importer({ eventId, existing }: { eventId: string; existing: GuestRow[]
 
   return (
     <div className="grid gap-3 py-3">
+      <a className="link justify-self-start" download="guests-example.csv" href={`data:text/csv;charset=utf-8,${encodeURIComponent("name,email,plus-ones,role\nMaria Santos,maria@example.com,2,Bridesmaid\nJose Cruz,,0,\n")}`}>
+        Download an example file
+      </a>
       <label className="field">
         CSV file with columns name, email, plus-ones, role
         <input
@@ -302,6 +301,8 @@ export function GuestList({
 }) {
   const [filter, setFilter] = useState<keyof typeof FILTERS>("All");
   const [search, setSearch] = useState("");
+  // Open from the start on an empty list, and stays as the organizer leaves it.
+  const [adding, setAdding] = useState(guests.length === 0);
   const coming = guests.filter(FILTERS.Coming);
   const extra = coming.reduce((sum, g) => sum + g.reply!.plusOnes.length, 0);
   const waiting = guests.filter(FILTERS["No reply"]).length;
@@ -322,40 +323,36 @@ export function GuestList({
           : `${coming.length + extra} coming, including ${extra} ${extra === 1 ? "plus-one" : "plus-ones"}. ${waiting} ${waiting === 1 ? "guest hasn't" : "guests haven't"} replied.`}
       </p>
 
-      <div className="flex flex-wrap gap-x-6">
-        <details className="w-full">
-          <summary className="link">Add a guest</summary>
+      <div className="flex flex-wrap items-start gap-3">
+        <details className="open:w-full" open={adding} onToggle={(e) => setAdding(e.currentTarget.open)}>
+          <summary className="btn btn-primary">Add a guest</summary>
           <ActionForm action={addGuest.bind(null, eventId)} submit="Add guest" className="grid gap-3 py-3">
-            <GuestFields />
+            <GuestFields roles={roles} />
           </ActionForm>
         </details>
-        <details className="w-full">
-          <summary className="link">Import a list</summary>
+        <details className="open:w-full">
+          <summary className="btn btn-secondary">Import a list</summary>
           <Importer eventId={eventId} existing={guests} />
         </details>
-        <a className="link" href={`/events/${eventId}/export`}>Export CSV</a>
+        {guests.length > 0 && <a className="btn btn-secondary" href={`/events/${eventId}/export`}>Export CSV</a>}
+        {published && <BulkEmail eventId={eventId} pending={guests.filter((g) => g.email && !g.emailed_at).length} />}
       </div>
 
-      {published && <BulkEmail eventId={eventId} pending={guests.filter((g) => g.email && !g.emailed_at).length} />}
 
       {guests.length > 0 && (
         <>
-          <label className="field max-w-sm">
-            Search
-            <input className="input" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
-          </label>
-          <div role="group" aria-label="Filter by reply" className="flex flex-wrap gap-2">
-            {(Object.keys(FILTERS) as (keyof typeof FILTERS)[]).map((key) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={filter === key}
-                className={`btn ${filter === key ? "btn-primary" : "btn-secondary"}`}
-                onClick={() => setFilter(key)}
-              >
-                {key} ({guests.filter(FILTERS[key]).length})
-              </button>
-            ))}
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+            <div role="group" aria-label="Filter by reply" className="flex flex-wrap gap-2">
+              {(Object.keys(FILTERS) as (keyof typeof FILTERS)[]).map((key) => (
+                <button key={key} type="button" aria-pressed={filter === key} className="chip" onClick={() => setFilter(key)}>
+                  {key} ({guests.filter(FILTERS[key]).length})
+                </button>
+              ))}
+            </div>
+            <label className="field w-full sm:w-72">
+              Search
+              <input className="input" type="search" placeholder="Name, email or role" value={search} onChange={(e) => setSearch(e.target.value)} />
+            </label>
           </div>
           {shown.length === 0 && <p>No guests match.</p>}
           {shown.length > 0 && (
@@ -370,7 +367,7 @@ export function GuestList({
                 </tr>
               </thead>
               <tbody role="rowgroup" className="max-md:block">
-                {shown.map((g) => <Row key={g.id} eventId={eventId} guest={g} link={`${base}/${g.code}`} canEmail={published} />)}
+                {shown.map((g) => <Row key={g.id} eventId={eventId} guest={g} link={`${base}/${g.code}`} canEmail={published} roles={roles} />)}
               </tbody>
             </table>
           )}

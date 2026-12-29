@@ -22,7 +22,8 @@ export default async function PublicEventPage({ params }: PageProps<"/[slug]">) 
   // Only the name, date and photo. No time, venue, message or guest data.
   const { name, event_date, photo_alt, font, theme, ink } = event;
   return (
-    <main {...colourProps(event)} className="flex flex-1 flex-col justify-between gap-10 bg-event p-6 text-on-event sm:p-12">
+    <main {...colourProps(event)} className="flex flex-1 flex-col bg-event p-6 text-on-event sm:p-12">
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-between gap-10">
       <Poster
         teaser
         event={{ name, event_date, photo_alt, font, theme, ink }}
@@ -30,6 +31,7 @@ export default async function PublicEventPage({ params }: PageProps<"/[slug]">) 
         action={<p className="max-w-[65ch] font-bold">To reply, open the personal link your host sent you.</p>}
       />
       <Colophon />
+      </div>
     </main>
   );
 }

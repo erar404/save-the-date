@@ -35,7 +35,7 @@ export function PageLoading({ label }: { label: string }) {
   return (
     <>
       <div aria-hidden className="h-16 border-b border-edge" />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-8">
         <ScreenLoading label={label} />
       </main>
     </>
