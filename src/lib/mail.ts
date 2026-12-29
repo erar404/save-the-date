@@ -3,7 +3,7 @@ import nodemailer from "nodemailer";
 import { requireEnv } from "./env";
 
 export function assertMailConfigured() {
-  for (const name of ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "SMTP_FROM"]) requireEnv(name);
+  for (const name of ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"]) requireEnv(name);
 }
 
 /** `from` is the event title, or "Save the Date" for mail that belongs to no single event. */
@@ -18,7 +18,7 @@ export async function sendMail({ from, to, subject, text }: { from: string; to: 
   });
   await transport.sendMail({
     // Name and address stay separate fields, so an event title cannot inject headers.
-    from: { name: from.replace(/[\r\n]+/g, " "), address: requireEnv("SMTP_FROM") },
+    from: { name: from.replace(/[\r\n]+/g, " "), address: process.env.SMTP_FROM || requireEnv("SMTP_USER") },
     to,
     subject: subject.replace(/[\r\n]+/g, " "),
     text,
