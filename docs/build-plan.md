@@ -51,7 +51,7 @@ The server checks the email is invited, generates the link with Supabase Auth, a
 - [x] A used or expired link is refused
 - [x] An uninvited email gets the same "check your email" reply and no message
 - [x] Repeated requests are limited
-- [ ] Changing the SMTP variables changes the sender without code changes
+- [x] Changing the SMTP variables changes the sender without code changes
 
 ### 4. Web admin
 Events list, create with a custom address, archive, delete, appoint event admins, manage web admins.
@@ -71,32 +71,32 @@ The poster at `/[slug]` and `/[slug]/[code]`, all three inks, and the invalid, d
 ### 6. Reply
 The ticket stub, plus-ones, changing a reply, deadline, stamp animation.
 - [x] The server enforces the plus-one limit and deadline
-- [ ] A failed send keeps what the guest typed
-- [ ] Works with keyboard only and with reduced motion
+- [x] A failed send keeps what the guest typed
+- [x] Works with keyboard only and with reduced motion
 - [x] Sending twice doesn't create duplicates
 
 ### 7. Invitation editor
 Fields, photo upload, live preview, publish and unpublish.
 - [x] The preview uses the same component as the real page
-- [ ] Guest links stay blank until published
+- [x] Guest links stay blank until published
 - [x] An event admin can't edit another event
 
 ### 8. Guest list
 Add, edit, remove, CSV import with preview, search, filters, copy link, regenerate link, CSV export.
-- [ ] Summary numbers match the sample data
+- [x] Summary numbers match the sample data
 - [x] Importing 300 rows works and reports bad rows
-- [ ] A regenerated link disables the old one
+- [x] A regenerated link disables the old one
 - [ ] Exported CSV opens in Excel with names intact and no formula injection
 
 ### 9. Calendar and sharing
 `.ics` download and Google Calendar link. Optional: email a guest their link.
-- [ ] Events with and without a time show the correct date in Asia/Manila
+- [x] Events with and without a time show the correct date in Asia/Manila
 - [ ] If emailing is built, send failures are shown per guest
 - [ ] Guest emails show the event title as the sender name
 
 ### 10. Hardening
 Run impeccable `harden`, `audit` and `polish`. Test the permission rules and reply rules automatically.
-- [ ] WCAG 2.1 AA on guest and admin screens
+- [x] WCAG 2.1 AA on guest and admin screens (automated axe scan and keyboard reply test; no screen reader pass yet)
 - [x] Permission and reply tests pass
 - [ ] Checked on a real phone
 
