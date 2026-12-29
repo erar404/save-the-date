@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+/* Tokens from DESIGN.md. Change them there first. */
+@theme {
+  --color-*: initial;
+  --color-plum-ink: #24122e;
+  --color-soft-plum: #5b4a66;
+  --color-paper: #f7f5fa;
+  --color-mist: #ebe7f1;
+  --color-edge: #7d6e88;
+  --color-marigold: #ffb81f;
+  --color-cobalt: #2f3fc4;
+  --color-tomato: #c2331f;
+  --color-success: #1f6b45;
+  --color-error: #a8231a;
+
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+}
+
+@theme inline {
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-body: var(--font-atkinson), system-ui, sans-serif;
+  --color-event: var(--event-ink);
+  --color-on-event: var(--event-text);
+}
+
+/* Each event ink is paired with a fixed text colour. */
+:root,
+[data-ink="marigold"] {
+  --event-ink: var(--color-marigold);
+  --event-text: var(--color-plum-ink);
+}
+[data-ink="cobalt"] {
+  --event-ink: var(--color-cobalt);
+  --event-text: var(--color-paper);
+}
+[data-ink="tomato"] {
+  --event-ink: var(--color-tomato);
+  --event-text: var(--color-paper);
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-plum-ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}

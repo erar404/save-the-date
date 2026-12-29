@@ -1,0 +1,207 @@
+---
+name: Save the Date, by ERAR404
+description: Indie gig-poster invitations with a calm organizer desk behind them
+colors:
+  plum-ink: "#24122e"
+  soft-plum: "#5b4a66"
+  paper: "#f7f5fa"
+  mist: "#ebe7f1"
+  edge: "#7d6e88"
+  marigold: "#ffb81f"
+  cobalt: "#2f3fc4"
+  tomato: "#c2331f"
+  success: "#1f6b45"
+  error: "#a8231a"
+typography:
+  display:
+    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
+    fontSize: "clamp(3rem, 14vw, 7.5rem)"
+    fontWeight: 800
+    lineHeight: 0.95
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 700
+    lineHeight: 1.1
+  title:
+    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 700
+    lineHeight: 1.25
+  body:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 400
+    lineHeight: 1.55
+  label:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 700
+    lineHeight: 1.3
+rounded:
+  sm: "4px"
+  md: "10px"
+  pill: "999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "32px"
+  xl: "64px"
+components:
+  button-primary:
+    backgroundColor: "{colors.plum-ink}"
+    textColor: "{colors.paper}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "16px 32px"
+    height: "52px"
+  button-secondary:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.plum-ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "12px 24px"
+    height: "48px"
+  input:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.plum-ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.sm}"
+    padding: "12px 16px"
+    height: "48px"
+  ticket-stub:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.plum-ink}"
+    rounded: "{rounded.md}"
+    padding: "24px"
+---
+
+<!-- SEED: proposed values, not yet built. Re-run /impeccable document once there's code to capture the real tokens and components. -->
+
+# Design System: Save the Date, by ERAR404
+
+## 1. Overview
+
+**Creative North Star: "The Gig Poster and the Ticket Stub"**
+
+Every event is a small show with its own screen-printed poster. The guest sees one loud ink filling the screen, the event name set huge, and a ticket stub to claim. It should feel made by a person for a particular night, warm, festive and personal, not issued by a platform.
+
+The organizer side is the desk where the posters get made. It uses the same type and the same ink, on a quiet surface, so admins can work quickly. Guest pages are `brand`; admin screens are `product`.
+
+The physical scene: a guest taps a link in a group chat, on a phone, often in the evening, and wants to know what, when, and whether to say yes. Design for that phone first.
+
+This system rejects the **corporate form tool** (the reply must not read like a survey) and the **generic SaaS dashboard** (no rows of metric cards, identical card grids or decorative gradients).
+
+**Key Characteristics:**
+- One ink per event, covering the whole invitation
+- Oversized, left-aligned event names that wrap like poster lettering
+- The reply as a ticket stub, one extra stub per plus-one
+- Flat printed surfaces, perforations instead of shadows
+- A small "made by ERAR404" signature at the foot of every page
+
+## 2. Colors
+
+Saturated printing inks on the guest side, a restrained plum-tinted neutral set on the organizer side.
+
+### Primary
+- **Plum Ink** (`plum-ink`): all text, primary buttons and the admin accent. It stands in for black everywhere.
+
+### Secondary: the event inks
+Organizers pick one per event. Each comes with its text colour fixed.
+- **Marigold** (`marigold`): the default. Plum Ink text (10.1:1).
+- **Cobalt** (`cobalt`): Paper text (7.4:1).
+- **Tomato** (`tomato`): Paper text (5.1:1).
+
+### Neutral
+- **Paper** (`paper`): stub and admin surface, and text on dark inks.
+- **Mist** (`mist`): admin sidebar, table header and selected rows.
+- **Soft Plum** (`soft-plum`): secondary text on Paper or Mist only.
+- **Edge** (`edge`): input borders and dividers.
+
+`success` and `error` are for reply status and form messages, always with words or an icon, never colour alone.
+
+### Named Rules
+**The One Ink Rule.** An invitation uses one event ink plus Plum Ink and Paper. Two event inks on one page is forbidden.
+
+**The Paired Text Rule.** Organizers choose an ink pairing, never separate background and text colours. This is how customization stays readable.
+
+**The Quiet Desk Rule.** On admin screens the event ink appears only as a small swatch identifying the event.
+
+## 3. Typography
+
+**Display Font:** Bricolage Grotesque (with system-ui)
+**Body Font:** Atkinson Hyperlegible Next (with system-ui)
+
+**Character:** The display face has uneven, hand-cut energy, like poster lettering. The body face was drawn for legibility and keeps details clear for every guest.
+
+### Hierarchy
+- **Display** (800, fluid 3rem to 7.5rem, 0.95): the event name on an invitation. Once per page.
+- **Headline** (700, 2rem, 1.1): the date on invitations, page titles in admin.
+- **Title** (700, 1.375rem, 1.25): section and stub headings.
+- **Body** (400, 1.0625rem, 1.55): details and messages, at most 65ch.
+- **Label** (700, 0.9375rem, 1.3): buttons, field labels, table headings. Sentence case.
+
+### Named Rules
+**The Poster Voice Rule.** Display type belongs to the event name. It never appears in admin screens, buttons or data.
+
+**The Long Name Rule.** Event names wrap and step down in size. They are never truncated or allowed to overflow.
+
+## 4. Elevation
+
+The system is flat, like ink on card. Depth comes from the contrast between the event ink and the Paper stub, and from perforated tear lines. There are no shadows at rest. Only overlays that float above content (menus, dialogs) get a soft one.
+
+Motion is responsive, not choreographed: 150 to 250ms with an ease-out curve for state changes. The one moment of delight is the stub being stamped when a reply is sent. With reduced motion, the stamp appears without animating.
+
+### Named Rules
+**The Printed Flat Rule.** No gradients, glass or glow. If a surface needs separating, change its ink or add a perforation.
+
+## 5. Components
+
+Chunky, tappable and plain-spoken. These are proposals until built.
+
+### Buttons
+- **Shape:** full pill (999px), at least 48px tall.
+- **Primary:** Plum Ink with Paper text. On a Cobalt or Tomato page it sits on the Paper stub.
+- **Secondary:** Paper with Plum Ink text and a 2px Plum Ink border.
+- **States:** a 3px focus ring offset from the button, a slight press on active, a text change while sending.
+
+### Inputs / Fields
+- **Style:** Paper fill, 1px Edge border, 4px corners, label always visible above.
+- **Focus:** border becomes 2px Plum Ink.
+- **Error:** `error` border with a sentence saying how to fix it.
+
+### Ticket Stub (signature component)
+The reply, attached to the invitation by a perforated line.
+- Asks "Can you make it?" with two large choices: "I'm in" and "Can't make it".
+- "I'm in" reveals plus-ones. Each one tears off as an extra stub with a name field, up to the limit set for that guest.
+- After sending, the stub is stamped with the answer and offers "Add to calendar" and "Change my reply".
+
+### Event Poster (signature component)
+Full-bleed event ink, huge event name, date, venue and the host's message. An optional photo is printed as its own block, never behind text. The stub must be reachable without hunting: a button on the first screen jumps to it.
+
+### Organizer Guest List
+A list, not a metrics dashboard. One plain sentence summarises it ("42 coming, including 11 plus-ones. 18 haven't replied."), followed by a table with reply filters. On phones each row stacks.
+
+### Navigation
+Admin only: a simple top bar with the event switcher, then tabs for Invitation, Guests and Admins. Invitations have no navigation.
+
+### Colophon
+"made by ERAR404" in small label type at the foot of every page, in the page's text colour.
+
+## 6. Do's and Don'ts
+
+### Do:
+- **Do** design the invitation for a phone first, left-aligned.
+- **Do** write like a host: "Can you make it?", "Who are you bringing?".
+- **Do** meet WCAG 2.1 AA, with keyboard access and reduced-motion support.
+- **Do** keep tap targets at 48px or more.
+
+### Don't:
+- **Don't** build a **corporate form tool**: no survey-style stacks of numbered fields.
+- **Don't** build a **generic SaaS dashboard**: no rows of metric cards, identical card grids or decorative gradients.
+- **Don't** use script fonts, floral corners or other wedding-template ornament.
+- **Don't** fake the indie look with torn-tape stickers, scribbles or heavy grain textures.
+- **Don't** let organizers set arbitrary colours or fonts that can break contrast.
+- **Don't** use coloured side stripes, gradient text or emoji as icons.
