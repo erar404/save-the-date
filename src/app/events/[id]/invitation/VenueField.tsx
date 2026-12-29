@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Spinner } from "@/components/Loading";
 import { VenueMap } from "@/components/VenueMap";
 
 type Suggestion = { id: string; title: string; detail: string; choose: () => Promise<unknown> };
@@ -147,7 +148,10 @@ export function VenueField({
               onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
             />
           </label>
-          <p role="status" className="hint">{status}</p>
+          <p role="status" className="hint flex items-center gap-2">
+            {status === "Searching…" && <Spinner />}
+            {status}
+          </p>
           {results.length > 0 && (
             <div className="rounded-sm border border-edge">
               <ul>
@@ -166,7 +170,7 @@ export function VenueField({
           )}
         </>
       ) : (
-        <p className="hint">Map search is off until NEXT_GOOGLE_MAPS_API_KEY is set on the server.</p>
+        <p className="hint">Map search is off until NEXT_GOOGLE_API_KEY is set on the server.</p>
       )}
 
       {placeId && (

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LinkPending } from "@/components/LinkPending";
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
 import { requireViewer } from "@/lib/auth";
@@ -14,7 +15,7 @@ export default async function EventsPage() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("events")
-    .select("id, name, event_date, ink, status")
+    .select("id, name, event_date, ink, theme, palette, status")
     .is("archived_at", null)
     .order("event_date");
   if (error) throw new Error("Couldn't load events.");
@@ -28,7 +29,7 @@ export default async function EventsPage() {
         {data.map((event) => (
           <li key={event.id} className="flex items-center gap-3 border-b border-edge py-3">
             <span {...colourProps(event)} aria-hidden className="size-4 shrink-0 rounded-sm border border-edge bg-event" />
-            <Link href={`/events/${event.id}`} className="link">{event.name}</Link>
+            <Link href={`/events/${event.id}`} className="link gap-2">{event.name}<LinkPending /></Link>
             <span className="hint ml-auto text-right">{formatDate(event.event_date)}, {event.status}</span>
           </li>
         ))}

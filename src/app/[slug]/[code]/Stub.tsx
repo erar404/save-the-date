@@ -102,11 +102,15 @@ export function Stub({
           {names.map((name, i) => (
             <div key={i} className="perforation flex items-end gap-3 pt-3">
               <label className="field flex-1">
-                Plus-one {i + 1} name (optional)
+                Plus-one {i + 1} name
                 <input
                   className="input"
                   value={name}
                   maxLength={120}
+                  required
+                  // Spaces alone aren't a name.
+                  pattern=".*\S.*"
+                  autoComplete="off"
                   autoFocus={name === ""}
                   onChange={(e) => setNames(names.map((n, j) => (j === i ? e.target.value : n)))}
                 />
@@ -134,7 +138,7 @@ export function Stub({
       )}
 
       {attending !== null && (
-        <button type="submit" className="btn btn-primary" disabled={pending}>
+        <button type="submit" className="btn btn-primary" disabled={pending} aria-busy={pending}>
           {pending ? "Sending…" : "Send reply"}
         </button>
       )}

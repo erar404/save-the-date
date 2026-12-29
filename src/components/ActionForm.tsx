@@ -41,7 +41,7 @@ export function ActionForm({
       }}
     >
       {children}
-      <button type="submit" disabled={pending} className={`btn btn-${variant} justify-self-start`}>
+      <button type="submit" disabled={pending} aria-busy={pending} className={`btn btn-${variant} justify-self-start`}>
         {pending ? pendingLabel : submit}
       </button>
       <Notice {...state} />

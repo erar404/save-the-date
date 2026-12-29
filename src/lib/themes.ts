@@ -1,8 +1,10 @@
 /**
- * Premade invitation themes. Pure data and drawing, with no imports, so the page, the editor,
+ * Premade invitation themes. Pure data and drawing, so the page, the editor,
  * the email and the tests can all use it. The artwork is flat shapes only, so it prints the same
  * in the browser and when turned into a picture for email.
  */
+
+import { parsePalette } from "./palette.ts";
 
 export const OCCASIONS = {
   wedding: "Wedding",
@@ -86,8 +88,18 @@ const star = (x: number, y: number, r: number, fill: string, points = 5, inner =
 const heartPath = (x: number, y: number, s: number) =>
   `M${x} ${y + s * 0.9}C${x - s * 1.4} ${y} ${x - s} ${y - s} ${x} ${y - s * 0.3}C${x + s} ${y - s} ${x + s * 1.4} ${y} ${x} ${y + s * 0.9}Z`;
 
-const frame = (body: string) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 140" width="1200" height="280" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${body}</svg>`;
+/** Wraps each shape so it can be animated, numbered by its place in the drawing. */
+const frame = (body: string) => {
+  const total = body.match(/\/>/g)?.length ?? 1;
+  let n = 0;
+  const pieces = body.replace(
+    /<(circle|path|rect|ellipse|polygon)\b([^>]*)\/>/g,
+    // pathLength lets a line be drawn on; dashed lines keep their real length.
+    (_, tag, attrs) =>
+      `<g class="p" style="--t:${(n++ / total).toFixed(3)}"><${tag}${attrs}${tag === "path" && !attrs.includes("dasharray") ? ' pathLength="1"' : ""}/></g>`,
+  );
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 140" width="1200" height="280" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${pieces}</svg>`;
+};
 
 // ---- the themes ----
 
@@ -243,14 +255,14 @@ export const THEMES: Record<string, Theme> = {
   },
   "anniversary-ruby": {
     occasion: "anniversary", name: "Ruby", bg: "#740e2a", fg: "#fdeef0", accent: "#eaa1ab", font: "didone", layout: "center",
-    art: (fg, accent) =>
+    art: (fg, accent, bg) =>
       each(7, (i) => {
         const x = 48 + i * 84;
         const s = i === 3 ? 1.5 : i % 2 ? 0.75 : 1;
         const p = (dx: number, dy: number) => `${x + dx * s} ${70 + dy * s}`;
         return (
           shape(`M${p(-30, -12)}L${p(-16, -30)}H${x + 16 * s}L${p(30, -12)}L${p(0, 32)}Z`, i % 2 ? fg : accent) +
-          line(`M${p(-30, -12)}H${x + 30 * s}M${p(-16, -30)}L${p(-8, -12)}L${p(0, 32)}L${p(8, -12)}L${p(16, -30)}`, "#740e2a", 2)
+          line(`M${p(-30, -12)}H${x + 30 * s}M${p(-16, -30)}L${p(-8, -12)}L${p(0, 32)}L${p(8, -12)}L${p(16, -30)}`, bg, 2)
         );
       }) + each(12, (i) => star(noise(i, 15) * 600, i % 2 ? 14 : 126, 8, fg, 4, 0.2)),
   },
@@ -378,11 +390,11 @@ export const THEMES: Record<string, Theme> = {
   },
   "corporate-launch": {
     occasion: "corporate", name: "Product launch", bg: "#46189f", fg: "#f7f5fa", accent: "#b9ff45", font: "wide", layout: "poster",
-    art: (fg, accent) =>
+    art: (fg, accent, bg) =>
       each(6, (i) => ring(470, 140, 34 + i * 30, i % 2 ? fg : accent, i % 2 ? 1.5 : 4)) +
       line("M30 132C190 128 340 104 452 36", accent, 6, 'stroke-dasharray="1 16"') +
       shape("M510 8C478 18 460 40 456 58L474 74C494 70 512 48 510 8Z", fg) +
-      dot(490, 36, 7, "#46189f") +
+      dot(490, 36, 7, bg) +
       shape("M456 58L436 58L450 40ZM474 74L474 96L492 80Z", accent),
   },
   "corporate-team": {
@@ -408,27 +420,35 @@ export const INK_COLOURS = {
   sky: { bg: "#bfe2f7", fg: "#24122e" },
 } as const;
 
-type Chosen = { ink?: string | null; theme?: string | null };
+type Chosen = { ink?: string | null; theme?: string | null; palette?: string | null };
 
 export const themeOf = (event: Chosen): Theme | undefined =>
   event.theme && Object.hasOwn(THEMES, event.theme) ? THEMES[event.theme] : undefined;
 
+const inkOf = (event: Chosen) =>
+  event.ink && Object.hasOwn(INK_COLOURS, event.ink) ? (event.ink as keyof typeof INK_COLOURS) : "marigold";
+
 /** Everything needed to draw an event's colours and artwork, for premade and plain themes alike. */
 export function lookOf(event: Chosen) {
   const theme = themeOf(event);
-  if (theme) {
-    const { bg, fg, accent, layout } = theme;
-    return { id: event.theme!, bg, fg, accent, layout, art: frame(theme.art(fg, accent, bg)) };
-  }
-  const id = event.ink && Object.hasOwn(INK_COLOURS, event.ink) ? (event.ink as keyof typeof INK_COLOURS) : "marigold";
-  const { bg, fg } = INK_COLOURS[id];
-  return { id, bg, fg, accent: fg, layout: "poster" as Layout, art: frame(each(21, (i) => dot(i * 30, 70, 8, fg))) };
+  const chosen = parsePalette(event.palette);
+  const art = theme ? event.theme! : "plain";
+  const plain = INK_COLOURS[inkOf(event)];
+  const { bg, fg, accent } = chosen ?? theme ?? { ...plain, accent: plain.fg };
+  const drawing = theme ? theme.art(fg, accent, bg) : each(21, (i) => dot(i * 30, 70, 8, accent));
+  // The id covers colours too, because the email picture is cached by it.
+  const id = [theme ? art : inkOf(event), chosen && event.palette].filter(Boolean).join(":");
+  return { id, art: frame(drawing), motif: art, bg, fg, accent, layout: theme?.layout ?? ("poster" as Layout) };
 }
 
 /** Attributes that colour an element and everything in it. */
 export function colourProps(event: Chosen) {
   const theme = themeOf(event);
-  return theme
-    ? { style: { "--event-ink": theme.bg, "--event-text": theme.fg, "--event-accent": theme.accent } as Record<string, string> }
-    : { "data-ink": event.ink ?? "marigold" };
+  const colours = parsePalette(event.palette) ?? theme;
+  return {
+    ...(!theme && { "data-ink": event.ink ?? "marigold" }),
+    ...(colours && {
+      style: { "--event-ink": colours.bg, "--event-text": colours.fg, "--event-accent": colours.accent } as Record<string, string>,
+    }),
+  };
 }

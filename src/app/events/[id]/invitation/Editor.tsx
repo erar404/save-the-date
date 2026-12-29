@@ -7,6 +7,9 @@ import { colourProps } from "@/lib/themes";
 import { FONTS, type EventRow, type Font, type FormState } from "@/lib/types";
 import { checkSlug, saveInvitation } from "./actions";
 import { Decorations } from "./Decorations";
+import { parseAttire } from "@/lib/attire";
+import { AttireFields } from "./AttireFields";
+import { PalettePicker } from "./PalettePicker";
 import { ThemePicker } from "./ThemePicker";
 import { VenueField } from "./VenueField";
 
@@ -33,6 +36,9 @@ export function Editor({
     ink: event.ink,
     font: event.font,
     theme: event.theme ?? "",
+    palette: event.palette ?? "",
+    dress_code: event.dress_code ?? "",
+    attire: parseAttire(event.attire),
     reply_by: event.reply_by ?? "",
   });
   const [newPhoto, setNewPhoto] = useState<string | null>(null);
@@ -74,7 +80,7 @@ export function Editor({
     };
   }, [draft.slug, event.id, event.slug]);
 
-  const field = (key: keyof typeof draft) => ({
+  const field = (key: Exclude<keyof typeof draft, "attire">) => ({
     name: key,
     value: draft[key],
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -134,6 +140,11 @@ export function Editor({
           <textarea className="input" rows={4} maxLength={400} {...field("message")} />
           <span className="hint">{draft.message.length} of 400</span>
         </label>
+        <AttireFields
+          dressCode={draft.dress_code}
+          colours={draft.attire}
+          onChange={(next) => { setDraft((d) => ({ ...d, ...next })); setDirty(true); }}
+        />
         <label className="field">
           Reply by (optional)
           <input className="input" type="date" max={draft.event_date} {...field("reply_by")} />
@@ -141,6 +152,7 @@ export function Editor({
         <ThemePicker value={draft} onChange={(next) => { setDraft((d) => ({ ...d, ...next })); setDirty(true); }} />
         <input type="hidden" name="theme" value={draft.theme} />
         <input type="hidden" name="ink" value={draft.ink} />
+        <PalettePicker look={draft} value={draft.palette} onChange={(palette) => { setDraft((d) => ({ ...d, palette })); setDirty(true); }} />
         <fieldset className="grid gap-2">
           <legend className="text-[0.9375rem] font-bold">Lettering</legend>
           <div className="flex flex-wrap gap-2">
@@ -179,7 +191,7 @@ export function Editor({
             <input className="input" maxLength={160} required {...field("photo_alt")} />
           </label>
         )}
-        <button type="submit" className="btn btn-primary justify-self-start" disabled={pending}>
+        <button type="submit" className="btn btn-primary justify-self-start" disabled={pending} aria-busy={pending}>
           {pending ? "Saving…" : "Save changes"}
         </button>
         {dirty ? <p className="font-bold">You have unsaved changes.</p> : <Notice ok={state.ok} />}

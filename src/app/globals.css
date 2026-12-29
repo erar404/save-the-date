@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./motion.css";
 
 /* Tokens from DESIGN.md. Change them there first. */
 @theme {
@@ -355,6 +356,12 @@
   [data-layout="ticket"] .role {
     justify-self: center;
   }
+  [data-layout="center"] .swatches,
+  [data-layout="frame"] .swatches,
+  [data-layout="arch"] .swatches,
+  [data-layout="ticket"] .swatches {
+    justify-content: center;
+  }
   /* A flat printed band along the top of the newer themes. */
   .trim {
     display: none;
@@ -425,5 +432,54 @@
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Seating: a table seen from above. */
+@layer components {
+  .floor-table {
+    position: relative;
+    width: min(100%, var(--size));
+    aspect-ratio: 1;
+  }
+  .floor-top {
+    position: absolute;
+    inset: 23%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 2px solid var(--color-edge);
+    border-radius: 50%;
+    background: var(--color-mist);
+    padding: 0.5rem;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .floor-seat {
+    position: absolute;
+    display: grid;
+    /* Full size unless a crowded table leaves no room; the list below has full-size controls too. */
+    width: min(2.75rem, calc(230% / var(--chairs)));
+    aspect-ratio: 1;
+    place-items: center;
+    translate: -50% -50%;
+    border: 2px dashed var(--color-edge);
+    border-radius: 50%;
+    background: var(--color-paper);
+    color: var(--color-soft-plum);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .floor-seat[data-taken] {
+    border: 2px solid var(--color-plum-ink);
+    background: var(--color-plum-ink);
+    color: var(--color-paper);
+  }
+  .floor-seat[aria-pressed="true"] {
+    border-color: var(--color-plum-ink);
+    background: var(--color-marigold);
+    color: var(--color-plum-ink);
   }
 }

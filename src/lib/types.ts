@@ -23,9 +23,16 @@ export type EventRow = {
   font: Font;
   /** A premade occasion theme, or null for a plain colour. */
   theme: string | null;
+  /** "background,text,accent", or null for the theme's own colours. */
+  palette: string | null;
+  dress_code: string | null;
+  /** Read through parseAttire, never directly. */
+  attire: unknown;
   email_subject: string | null;
   email_message: string | null;
   decor_paths: string[];
+  /** Read through parseSections, never directly. */
+  sections: unknown;
   reply_by: string | null;
   status: "draft" | "published" | "cancelled";
   archived_at: string | null;

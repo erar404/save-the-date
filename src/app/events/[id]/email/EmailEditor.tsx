@@ -52,7 +52,7 @@ export function EmailEditor({ event, link, sampleRole }: { event: EventRow; link
           preview a role; guests without one don&apos;t see that line. Colours and artwork follow the invitation theme.
         </p>
         <div className="flex flex-wrap items-center gap-4">
-          <button type="submit" className="btn btn-primary" disabled={pending}>
+          <button type="submit" className="btn btn-primary" disabled={pending} aria-busy={pending}>
             {pending ? "Saving…" : "Save email"}
           </button>
           <button type="button" className="link" onClick={() => { setSubject(DEFAULT_SUBJECT); setMessage(DEFAULT_MESSAGE); }}>

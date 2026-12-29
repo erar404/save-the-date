@@ -129,7 +129,7 @@ Organizers pick one per event, shown to them as the theme. Each comes with its t
 ### Named Rules
 **The One Ink Rule.** An invitation uses one event ink plus Plum Ink and Paper. Two event inks on one page is forbidden.
 
-**The Paired Text Rule.** Organizers choose an ink pairing, never separate background and text colours. This is how customization stays readable.
+**The Readable Palette Rule.** Organizers may keep a design's colours, take a ready-made palette or pick background, text and accent themselves (`src/lib/palette.ts`). A text colour under 4.5:1 is darkened or lightened until it passes.
 
 **The Quiet Desk Rule.** On admin screens the event ink appears only as a small swatch identifying the event.
 
@@ -162,7 +162,7 @@ Twenty-five premade themes, five each for weddings, birthdays, anniversaries, ou
 
 The system is flat, like ink on card. Depth comes from the contrast between the event ink and the Paper stub, and from perforated tear lines. There are no shadows at rest. Only overlays that float above content (menus, dialogs) get a soft one.
 
-Motion is responsive, not choreographed: 150 to 250ms with an ease-out curve for state changes. The one moment of delight is the stub being stamped when a reply is sent. With reduced motion, the stamp appears without animating.
+On organizer screens motion is responsive, not choreographed: 150 to 250ms with an ease-out curve, for screens settling in and for state changes. Waiting is always shown, with words: a ticket stub and placeholder shapes while a screen loads, a ring on the button or link at work, and a pulse where a photo, map or video has not arrived. The invitation is the exception: each design has its own entrance for its artwork and name (`src/app/motion.css`), playing once and finishing within 5 seconds, replayable by tapping the artwork. Sections further down settle in as they are scrolled to. The stub is still stamped when a reply is sent. With reduced motion, everything is simply there.
 
 ### Named Rules
 **The Printed Flat Rule.** No gradients, glass or glow. If a surface needs separating, change its ink or add a perforation.
@@ -194,10 +194,10 @@ Full-bleed event ink, huge event name, date, venue and the host's message. An op
 ### Tear-off Stub (home page only)
 The tool's front door: a stub on a perforated line that bends and tears tooth by tooth when pulled, then falls away to show how it works. A button does the same without dragging. With reduced motion it swaps at once; without JavaScript the text is simply shown.
 
-### Venue Map\nOptional. The organizer searches Google Maps and can rename the venue; guests see an embedded map with an \"Open in Google Maps\" link below the details. The map is Google's and is not restyled.\n\n### Special Role\nOptional, per guest. On the invitation and in the email it reads \"Your role: ...\" in an outlined pill under the greeting. Suggestions follow the theme's occasion; any wording is allowed.\n\n### Decoration Photos
+### Page Sections\nOptional blocks under the invitation, in the order the organizer sets: text, a picture slider (never moves by itself) and a YouTube player, shown full width or as a compact music player. Nothing plays until the guest presses play.\n\n### Attire\nOptional. A dress code line and up to six colours, each shown as a round swatch with who wears it and the colour's name, so nothing depends on seeing colour.\n\n### Venue Map\nOptional. The organizer searches Google Maps and can rename the venue; guests see an embedded map with an \"Open in Google Maps\" link below the details. The map is Google's and is not restyled.\n\n### Special Role\nOptional, per guest. On the invitation and in the email it reads \"Your role: ...\" in an outlined pill under the greeting. Suggestions follow the theme's occasion; any wording is allowed.\n\n### Decoration Photos
 Up to six snapshots with a Paper border, set slightly askew below the details. Never behind text, and left out of screen readers.
 
-### Organizer Guest List
+### Seating\nOrganizers add tables, then either let the app seat everyone who said yes (keeping each party together) or pick every seat themselves. An optional floor view draws each table from above with its chairs; initials mark taken ones. Every move can also be made from the list below it, so the drawing is never the only way. Guests don't see the plan.\n\n### Organizer Guest List
 A list, not a metrics dashboard. One plain sentence summarises it ("42 coming, including 11 plus-ones. 18 haven't replied."), followed by a table with reply filters. On phones each row stacks.
 
 ### Navigation
@@ -219,5 +219,5 @@ Admin only: a simple top bar with the event switcher, then tabs for Invitation, 
 - **Don't** build a **generic SaaS dashboard**: no rows of metric cards, identical card grids or decorative gradients.
 - **Don't** use script fonts or ornament outside the premade occasion themes; never in admin screens or body text.
 - **Don't** fake the indie look with torn-tape stickers, scribbles or heavy grain textures.
-- **Don't** let organizers set arbitrary colours or fonts that can break contrast.
+- **Don't** let organizers set fonts, or colours that are used unchecked: custom colours always pass through the readability rule.
 - **Don't** use coloured side stripes, gradient text or emoji as icons.

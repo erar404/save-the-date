@@ -5,7 +5,7 @@ export function Colophon({ className = "" }: { className?: string }) {
 /** Status text that screen readers announce. Meaning is in the words, not only the colour. */
 export function Notice({ error, ok }: { error?: string; ok?: string }) {
   return (
-    <p role="status" aria-live="polite" className={error ? "font-bold text-error" : "font-bold text-success"}>
+    <p role="status" aria-live="polite" className={`font-bold ${error ? "text-error" : "text-success"} ${error || ok ? "notice-in" : ""}`}>
       {error ? `Problem: ${error}` : ok}
     </p>
   );

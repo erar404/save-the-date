@@ -3,8 +3,10 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireEvent } from "@/lib/auth";
+import { parseAttire } from "@/lib/attire";
 import { isDate, slugError } from "@/lib/format";
 import { isPlaceId } from "@/lib/maps";
+import { parsePalette } from "@/lib/palette";
 import { THEMES } from "@/lib/themes";
 import { imageType, MAX_PHOTO_BYTES, PHOTO_BUCKET } from "@/lib/photos";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -35,8 +37,8 @@ export async function checkSlug(eventId: string, slug: string): Promise<FormStat
 export async function saveInvitation(eventId: string, _: FormState, data: FormData): Promise<FormState> {
   const { supabase, event } = await requireEvent(eventId);
   const get = (key: string) => String(data.get(key) ?? "").replace(/\r\n/g, "\n").trim();
-  const [name, slug, date, time, venue, message, alt, ink, replyBy, font, theme, placeId] = [
-    "name", "slug", "event_date", "event_time", "venue", "message", "photo_alt", "ink", "reply_by", "font", "theme", "venue_place_id",
+  const [name, slug, date, time, venue, message, alt, ink, replyBy, font, theme, placeId, palette, dressCode, attireJson] = [
+    "name", "slug", "event_date", "event_time", "venue", "message", "photo_alt", "ink", "reply_by", "font", "theme", "venue_place_id", "palette", "dress_code", "attire",
   ].map(get);
 
   if (!name || name.length > 80) return { error: "Enter a name of up to 80 characters." };
@@ -51,6 +53,15 @@ export async function saveInvitation(eventId: string, _: FormState, data: FormDa
   if (!INKS.includes(ink as Ink)) return { error: "Choose a theme." };
   if (!Object.hasOwn(FONTS, font)) return { error: "Choose a lettering style." };
   if (theme && !Object.hasOwn(THEMES, theme)) return { error: "Choose a theme." };
+  if (dressCode.length > 200) return { error: "Keep the dress code under 200 characters." };
+  let attire;
+  try {
+    attire = parseAttire(JSON.parse(attireJson || "[]"));
+  } catch {
+    return { error: "Choose the attire colours again." };
+  }
+  const colours = parsePalette(palette);
+  if (palette && !colours) return { error: "Choose the colours again." };
   if (replyBy && (!isDate(replyBy) || replyBy > date)) return { error: "The reply-by date can't be after the event." };
 
   const storage = createAdminClient().storage.from(PHOTO_BUCKET);
@@ -75,7 +86,7 @@ export async function saveInvitation(eventId: string, _: FormState, data: FormDa
     .from("events")
     .update({
       name, slug, event_date: date, event_time: time || null, venue: venue || null, venue_place_id: placeId || null, message: message || null,
-      photo_path: photoPath, photo_alt: photoPath ? alt : null, ink, font, theme: theme || null, reply_by: replyBy || null,
+      photo_path: photoPath, photo_alt: photoPath ? alt : null, ink, font, theme: theme || null, palette: colours && palette, dress_code: dressCode || null, attire, reply_by: replyBy || null,
     })
     .eq("id", eventId);
 

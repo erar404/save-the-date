@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageSections } from "@/components/PageSections";
 import { Poster } from "@/components/Poster";
 import { Status } from "@/components/Status";
 import { VenueMap } from "@/components/VenueMap";
@@ -8,6 +9,7 @@ import { formatDate, googleCalendarUrl, manilaToday } from "@/lib/format";
 import { mapLink } from "@/lib/maps";
 import { photoUrl, photoUrls } from "@/lib/photos";
 import { getEventBySlug, getGuest } from "@/lib/public";
+import { parseSections, sectionPaths } from "@/lib/sections";
 import { colourProps } from "@/lib/themes";
 import { Stub } from "./Stub";
 
@@ -33,8 +35,9 @@ export default async function InvitationPage({ params }: PageProps<"/[slug]/[cod
         ? `Replies closed on ${formatDate(event.reply_by)}. Contact your host to make a change.`
         : null;
   const url = `${requireEnv("APP_URL")}/${slug}/${code}`;
-  const mapsKey = process.env.NEXT_GOOGLE_MAPS_API_KEY;
+  const mapsKey = process.env.NEXT_GOOGLE_API_KEY;
   const place = event.venue_place_id;
+  const sections = parseSections(event.sections, event.id);
 
   return (
     <main {...colourProps(event)} className="grid flex-1 bg-event text-on-event lg:grid-cols-[1fr_28rem]">
@@ -57,6 +60,7 @@ export default async function InvitationPage({ params }: PageProps<"/[slug]/[cod
             )
           }
         />
+        <PageSections sections={sections} photos={await photoUrls(sectionPaths(sections))} />
         <Colophon />
       </div>
       <div className="p-4 sm:p-8 lg:sticky lg:top-0 lg:max-h-dvh lg:self-start lg:overflow-y-auto">

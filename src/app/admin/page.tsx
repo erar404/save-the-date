@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LinkPending } from "@/components/LinkPending";
 import { ActionForm } from "@/components/ActionForm";
 import { AdminList } from "@/components/AdminList";
 import { AdminShell } from "@/components/AdminShell";
@@ -36,7 +37,7 @@ export default async function WebAdminPage() {
   const [events, webAdmins] = await Promise.all([
     supabase
       .from("events")
-      .select("id, name, slug, event_date, ink, status, archived_at, event_admins(profiles(id, email)), guests(replies(attending, plus_ones(position)))")
+      .select("id, name, slug, event_date, ink, theme, palette, status, archived_at, event_admins(profiles(id, email)), guests(replies(attending, plus_ones(position)))")
       .order("event_date"),
     supabase.from("profiles").select("id, email").eq("is_web_admin", true).order("email"),
   ]);
@@ -60,7 +61,7 @@ export default async function WebAdminPage() {
                       {formatDate(event.event_date)} · /{event.slug} · {event.archived_at ? "archived" : event.status}
                     </p>
                     <p className="hint">{summary(event.guests)}</p>
-                    {!event.archived_at && <Link className="link" href={`/events/${event.id}`}>Open event</Link>}
+                    {!event.archived_at && <Link className="link gap-2" href={`/events/${event.id}`}>Open event<LinkPending /></Link>}
                     <details>
                       <summary className="link">Admins, archive and delete</summary>
                       <div className="grid gap-6 py-3">

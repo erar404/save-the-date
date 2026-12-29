@@ -17,12 +17,13 @@ export async function sendReply(
     message.length > 300
   )
     return { error: "Something in your reply isn't valid." };
+  if (attending && names.some((n) => !n.trim())) return { error: "Add a name for each plus-one, or remove the empty one." };
 
   const { data, error } = await createAdminClient().rpc("submit_reply", {
     p_code: code,
     p_attending: attending,
     p_message: message.trim() || null,
-    p_names: attending ? names : [],
+    p_names: attending ? names.map((n) => n.trim()) : [],
   });
   if (error) return { error: "Your reply didn't send. Try again." };
   if (data === "closed") return { error: "Replies have closed. Contact your host to make a change." };

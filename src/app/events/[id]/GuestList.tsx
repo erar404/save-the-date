@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { ActionForm } from "@/components/ActionForm";
+import { Busy } from "@/components/Loading";
 import { Notice } from "@/components/ui";
 import { readGuestCsv, type ImportRow } from "@/lib/format";
 import type { FormState, GuestRow } from "@/lib/types";
@@ -52,6 +53,7 @@ function Confirmed({ label, name, question, run }: { label: string; name?: strin
             type="button"
             className="btn btn-primary"
             disabled={pending}
+            aria-busy={pending}
             onClick={() => start(async () => { setState(await run()); setAsking(false); })}
           >
             Yes
@@ -94,7 +96,11 @@ function Row({ eventId, guest, link, canEmail }: { eventId: string; guest: Guest
         <td role="cell" data-label="Plus-ones" className={CELL}>
           <div>
             {names.length} of {guest.plus_one_limit}
-            {names.some(Boolean) && <p className="hint break-words">{names.map((n, i) => n || `guest ${i + 1}`).join(", ")}</p>}
+            {names.length > 0 && (
+              <ul aria-label={`${guest.name}'s plus-ones`}>
+                {names.map((n, i) => <li key={i} className="font-bold break-words">{n}</li>)}
+              </ul>
+            )}
           </div>
         </td>
         <td role="cell" data-label="Emailed" className={CELL}>
@@ -191,7 +197,7 @@ function BulkEmail({ eventId, pending }: { eventId: string; pending: number }) {
   return (
     <div className="grid gap-2">
       {sending ? (
-        <p role="status" className="font-bold">{progress}</p>
+        <Busy label={progress} />
       ) : (
         pending > 0 && (
           <div className="flex flex-wrap items-center gap-2">
@@ -261,6 +267,7 @@ function Importer({ eventId, existing }: { eventId: string; existing: GuestRow[]
               type="button"
               className="btn btn-primary"
               disabled={pending || good.length === 0}
+              aria-busy={pending}
               onClick={() =>
                 start(async () => {
                   const result = await importGuests(eventId, csv);
@@ -300,7 +307,7 @@ export function GuestList({
   const waiting = guests.filter(FILTERS["No reply"]).length;
   const needle = search.trim().toLowerCase();
   const shown = guests.filter(
-    (g) => FILTERS[filter](g) && (!needle || `${g.name} ${g.email ?? ""} ${g.special_role ?? ""}`.toLowerCase().includes(needle)),
+    (g) => FILTERS[filter](g) && (!needle || `${g.name} ${g.email ?? ""} ${g.special_role ?? ""} ${g.reply?.plusOnes.join(" ") ?? ""}`.toLowerCase().includes(needle)),
   );
 
   return (

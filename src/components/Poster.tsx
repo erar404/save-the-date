@@ -1,4 +1,7 @@
+import { LoadingImage } from "./LoadingMedia";
 import { formatDate, formatTime } from "@/lib/format";
+import { Art } from "./Art";
+import { Attire } from "./Attire";
 import { lookOf, themeOf } from "@/lib/themes";
 
 export type PosterEvent = {
@@ -11,6 +14,9 @@ export type PosterEvent = {
   font?: string;
   theme?: string | null;
   ink?: string;
+  palette?: string | null;
+  dress_code?: string | null;
+  attire?: unknown;
 };
 
 /** The invitation. Shared by the guest pages and the editor preview. */
@@ -41,8 +47,8 @@ export function Poster({
 }) {
   const long = event.name.length > 32;
   const themed = themeOf(event);
-  const look = themed ? lookOf(event) : null;
-  const layout = look?.layout ?? "poster";
+  const look = lookOf(event);
+  const layout = look.layout;
   // Enclosed layouts have less room for the name.
   const boxed = layout === "arch" || layout === "frame" || layout === "ticket" || layout === "band";
   const size = preview
@@ -51,9 +57,10 @@ export function Poster({
   const Title = preview ? "p" : "h1";
 
   return (
-    <div data-font={event.font ?? "poster"} data-layout={layout} className="grid gap-5">
-      {/* Fixed drawings from the theme list, never anything an organizer typed. */}
-      {look ? <div className="art" aria-hidden dangerouslySetInnerHTML={{ __html: look.art }} /> : <div className="trim" aria-hidden />}
+    <div data-font={event.font ?? "poster"} data-layout={layout} data-theme={look.motif} data-animate className="grid gap-5">
+      {!themed && <div className="trim" aria-hidden />}
+      {/* The key replays the entrance when the organizer changes the design or colours. */}
+      <Art key={look.id} id={look.motif} svg={look.art} />
       <div className="hero grid gap-5">
         {greeting && <p className="text-xl font-bold">{greeting}</p>}
         {role && <p className="role">Your role: {role}</p>}
@@ -74,16 +81,14 @@ export function Poster({
       {action}
       {!teaser && event.message && <p className="max-w-[65ch] whitespace-pre-line">{event.message}</p>}
       {map}
+      {!teaser && <Attire dressCode={event.dress_code} attire={event.attire} />}
       {photo && (
-        // A signed, short-lived address, so next/image would have nothing stable to cache.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={photo} alt={event.photo_alt ?? ""} className="max-h-[70vh] w-full max-w-xl rounded-md object-cover" />
+        <LoadingImage src={photo} alt={event.photo_alt ?? ""} className="max-h-[70vh] w-full max-w-xl rounded-md object-cover" />
       )}
       {decor.length > 0 && (
         <div className="decor">
           {decor.map((src) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={src} src={src} alt="" loading="lazy" />
+            <LoadingImage key={src} src={src} alt="" loading="lazy" />
           ))}
         </div>
       )}

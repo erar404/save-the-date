@@ -10,6 +10,7 @@ import { PHOTO_BUCKET } from "@/lib/photos";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/lib/types";
+import { parseSections, sectionPaths } from "@/lib/sections";
 
 const text = (data: FormData, key: string) => String(data.get(key) ?? "").trim();
 
@@ -101,11 +102,11 @@ export async function setArchived(eventId: string, archived: boolean): Promise<F
 export async function deleteEvent(eventId: string, _: FormState, data: FormData): Promise<FormState> {
   await requireWebAdmin();
   const supabase = await createClient();
-  const { data: event } = await supabase.from("events").select("name, photo_path, decor_paths").eq("id", eventId).maybeSingle();
+  const { data: event } = await supabase.from("events").select("name, photo_path, decor_paths, sections").eq("id", eventId).maybeSingle();
   if (!event) return { error: "That event no longer exists." };
   if (text(data, "confirm") !== event.name) return { error: "The name doesn't match." };
 
-  const files = [event.photo_path, ...event.decor_paths].filter((p): p is string => !!p);
+  const files = [event.photo_path, ...event.decor_paths, ...sectionPaths(parseSections(event.sections, eventId))].filter((p): p is string => !!p);
   if (files.length) {
     const { error } = await createAdminClient().storage.from(PHOTO_BUCKET).remove(files);
     if (error) return { error: "Couldn't delete the photos, so nothing was deleted. Try again." };
