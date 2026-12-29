@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./motion.css";
+@import "./idle.css";
 @import "./sections.css";
 
 /* Tokens from DESIGN.md. Change them there first. */
@@ -403,6 +404,7 @@
     font-family: var(--poster-font), system-ui, sans-serif;
     font-weight: var(--poster-weight);
     letter-spacing: var(--poster-tracking);
+    font-size-adjust: none;
   }
   .poster-title {
     font-size: calc(var(--title) * var(--poster-scale));
@@ -412,6 +414,25 @@
     font-size: max(1.125rem, calc(1.625rem * var(--poster-scale)));
     line-height: 1.3;
     text-wrap: balance;
+  }
+  /* The time and venue, one step below the date. */
+  .poster-place {
+    font-size: max(1.125rem, calc(1.375rem * var(--poster-scale)));
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  /* These two are small or hairline at text sizes, so they're set larger to stay readable. */
+  [data-font="script"] .poster-date {
+    font-size: 2rem;
+  }
+  [data-font="script"] .poster-place {
+    font-size: 1.75rem;
+  }
+  [data-font="deco"] .poster-date {
+    font-size: 1.875rem;
+  }
+  [data-font="deco"] .poster-place {
+    font-size: 1.5rem;
   }
   /* Room for the script's tall capitals and descenders. */
   [data-font="script"] .poster-title {
@@ -465,7 +486,7 @@
     justify-self: center;
     border: 3px solid var(--event-accent);
     border-radius: 50% 50% var(--radius-md) var(--radius-md) / 10rem 10rem var(--radius-md) var(--radius-md);
-    padding-top: clamp(3.5rem, 9vw, 5.5rem);
+    padding-top: clamp(5rem, 9vw, 5.5rem);
   }
   [data-layout="band"] .hero {
     background: var(--event-text);
@@ -616,4 +637,24 @@
 
 :is([data-layout="center"], [data-layout="frame"], [data-layout="arch"], [data-layout="ticket"]) > a.btn {
   justify-self: center;
+}
+
+/*
+ * The organizer's lettering for everything on the invitation but the name, date and venue.
+ * font-size-adjust keeps faces with small letters as readable as the standard one.
+ */
+[data-text-font] {
+  --text-font: var(--font-atkinson);
+  font-family: var(--text-font), system-ui, sans-serif;
+  font-size-adjust: none;
+}
+[data-text-font="book"] { --text-font: var(--font-literata); }
+[data-text-font="classic"] { --text-font: var(--font-garamond); font-size-adjust: 0.47; }
+[data-text-font="soft"] { --text-font: var(--font-nunito); }
+[data-text-font="slim"] { --text-font: var(--font-josefin); font-size-adjust: 0.44; }
+[data-text-font="typewriter"] { --text-font: var(--font-courier); }
+[data-text-font="hand"] { --text-font: var(--font-patrick); font-size-adjust: 0.54; }
+/* Small headings follow too. With the standard lettering they keep the display face. */
+[data-text-font]:not([data-text-font="clear"]) :is(.font-display:not(.poster-type), .stamp) {
+  font-family: var(--text-font), system-ui, sans-serif;
 }

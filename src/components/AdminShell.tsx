@@ -2,6 +2,7 @@ import Link from "next/link";
 import { signOut } from "@/app/signin/actions";
 import type { Viewer } from "@/lib/auth";
 import { LinkPending } from "./LinkPending";
+import { Logo } from "./Logo";
 import { Colophon } from "./ui";
 
 export function AdminShell({ viewer, children }: { viewer: Viewer; children: React.ReactNode }) {
@@ -9,7 +10,7 @@ export function AdminShell({ viewer, children }: { viewer: Viewer; children: Rea
     <>
       <header className="desk border-b border-edge">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 px-4 py-1 sm:gap-x-6 sm:px-8 sm:py-2">
-        <span className={`font-display font-extrabold whitespace-nowrap sm:text-lg ${viewer.isWebAdmin ? "max-sm:sr-only" : ""}`}>Save the Date</span>
+        <Logo className="sm:text-lg" words={viewer.isWebAdmin ? "max-sm:sr-only" : ""} />
         <nav aria-label="Main" className="flex gap-3 sm:gap-5">
           <Link href="/events" className="link gap-2">My events<LinkPending /></Link>
           {viewer.isWebAdmin && <Link href="/admin" className="link gap-2">Web admin<LinkPending /></Link>}

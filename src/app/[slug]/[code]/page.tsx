@@ -41,7 +41,7 @@ export default async function InvitationPage({ params }: PageProps<"/[slug]/[cod
   const extra = placedSections({ sections, photos: await photoUrls(sectionPaths(sections)), look: lookOf(event) });
 
   return (
-    <main {...colourProps(event)} className="grid flex-1 bg-event text-on-event lg:grid-cols-[1fr_28rem]">
+    <main {...colourProps(event)} data-text-font={event.text_font} className="grid flex-1 bg-event text-on-event lg:grid-cols-[1fr_28rem]">
       <div className="flex min-w-0 flex-col gap-10 p-6 sm:p-12">
         <Poster
           event={event}

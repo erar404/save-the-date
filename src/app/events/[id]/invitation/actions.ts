@@ -10,7 +10,7 @@ import { parsePalette } from "@/lib/palette";
 import { THEMES } from "@/lib/themes";
 import { imageType, MAX_PHOTO_BYTES, PHOTO_BUCKET } from "@/lib/photos";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { FONTS, INKS, MAX_DECOR, type FormState, type Ink } from "@/lib/types";
+import { FONTS, TEXT_FONTS, INKS, MAX_DECOR, type FormState, type Ink } from "@/lib/types";
 
 const refresh = (id: string) => {
   revalidatePath(`/events/${id}`, "layout");
@@ -37,8 +37,8 @@ export async function checkSlug(eventId: string, slug: string): Promise<FormStat
 export async function saveInvitation(eventId: string, _: FormState, data: FormData): Promise<FormState> {
   const { supabase, event } = await requireEvent(eventId);
   const get = (key: string) => String(data.get(key) ?? "").replace(/\r\n/g, "\n").trim();
-  const [name, slug, date, time, venue, message, alt, ink, replyBy, font, theme, placeId, palette, dressCode, attireJson] = [
-    "name", "slug", "event_date", "event_time", "venue", "message", "photo_alt", "ink", "reply_by", "font", "theme", "venue_place_id", "palette", "dress_code", "attire",
+  const [name, slug, date, time, venue, message, alt, ink, replyBy, font, theme, placeId, palette, dressCode, attireJson, textFont] = [
+    "name", "slug", "event_date", "event_time", "venue", "message", "photo_alt", "ink", "reply_by", "font", "theme", "venue_place_id", "palette", "dress_code", "attire", "text_font",
   ].map(get);
 
   if (!name || name.length > 80) return { error: "Enter a name of up to 80 characters." };
@@ -52,6 +52,7 @@ export async function saveInvitation(eventId: string, _: FormState, data: FormDa
   if (message.length > 400) return { error: "Keep the message under 400 characters." };
   if (!INKS.includes(ink as Ink)) return { error: "Choose a theme." };
   if (!Object.hasOwn(FONTS, font)) return { error: "Choose a lettering style." };
+  if (!Object.hasOwn(TEXT_FONTS, textFont)) return { error: "Choose a text lettering." };
   if (theme && !Object.hasOwn(THEMES, theme)) return { error: "Choose a theme." };
   if (dressCode.length > 200) return { error: "Keep the dress code under 200 characters." };
   let attire;
@@ -86,7 +87,7 @@ export async function saveInvitation(eventId: string, _: FormState, data: FormDa
     .from("events")
     .update({
       name, slug, event_date: date, event_time: time || null, venue: venue || null, venue_place_id: placeId || null, message: message || null,
-      photo_path: photoPath, photo_alt: photoPath ? alt : null, ink, font, theme: theme || null, palette: colours && palette, dress_code: dressCode || null, attire, reply_by: replyBy || null,
+      photo_path: photoPath, photo_alt: photoPath ? alt : null, ink, font, text_font: textFont, theme: theme || null, palette: colours && palette, dress_code: dressCode || null, attire, reply_by: replyBy || null,
     })
     .eq("id", eventId);
 

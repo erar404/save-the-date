@@ -23,7 +23,7 @@ export function PageSections({ sections, photos, look, headings = "h2" }: Props)
   return (
     <div data-reveal className="sections-slot grid w-full max-w-xl gap-10">
       {shown.map((section) => (
-        <section key={section.id} data-design={section.design} className="sec grid min-w-0 gap-3">
+        <section key={section.id} data-section={section.id} data-design={section.design} className="sec grid min-w-0 gap-3">
           {section.title && <Heading className="sec-title font-display text-2xl font-bold break-words">{section.title}</Heading>}
           {section.type === "text" && <RichText blocks={section.body} on={DESIGNS[section.design].inverted ? look.fg : look.bg} />}
           {section.type === "slider" && (

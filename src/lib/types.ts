@@ -1,10 +1,10 @@
-import type { Font } from "./themes";
+import type { Font, TextFont } from "./themes";
 
 /** Plain colour themes. Each pairs a background with a readable text colour in globals.css. */
 export const INKS = ["marigold", "cobalt", "tomato", "forest", "night", "blush", "sky"] as const;
 export type Ink = (typeof INKS)[number];
 
-export { FONTS, type Font } from "./themes";
+export { FONTS, TEXT_FONTS, type Font, type TextFont } from "./themes";
 
 export const MAX_DECOR = 6;
 
@@ -21,6 +21,7 @@ export type EventRow = {
   photo_alt: string | null;
   ink: Ink;
   font: Font;
+  text_font: TextFont;
   /** A premade occasion theme, or null for a plain colour. */
   theme: string | null;
   /** "background,text,accent", or null for the theme's own colours. */

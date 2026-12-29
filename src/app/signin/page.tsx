@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ActionForm } from "@/components/ActionForm";
+import { Logo } from "@/components/Logo";
 import { Colophon } from "@/components/ui";
 import { getViewer } from "@/lib/auth";
 import { requestLink } from "./actions";
@@ -13,6 +15,9 @@ export default async function SignInPage() {
 
   return (
     <main className="desk mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 p-6">
+      <Link href="/" aria-label="Save the Date home" className="inline-flex min-h-11 items-center self-start text-xl">
+        <Logo />
+      </Link>
       <h1 className="text-4xl">Organizer sign in</h1>
       <p>We&apos;ll email you a link. No password needed.</p>
       <ActionForm action={requestLink} submit="Email me a link" pendingLabel="Sending…">

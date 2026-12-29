@@ -13,6 +13,7 @@ export type PosterEvent = {
   message?: string | null;
   photo_alt?: string | null;
   font?: string;
+  text_font?: string;
   theme?: string | null;
   ink?: string;
   palette?: string | null;
@@ -61,7 +62,7 @@ export function Poster({
   const Title = preview ? "p" : "h1";
 
   return (
-    <div data-font={event.font ?? "poster"} data-layout={layout} data-theme={look.motif} data-animate className="grid gap-5">
+    <div data-font={event.font ?? "poster"} data-text-font={event.text_font ?? "clear"} data-layout={layout} data-theme={look.motif} data-animate className="grid gap-5">
       {!themed && <div className="trim" aria-hidden />}
       {/* The key replays the entrance when the organizer changes the design or colours. */}
       <Art key={look.id} id={look.motif} svg={look.art} />
@@ -75,7 +76,7 @@ export function Poster({
         <div>
           <p className="poster-type poster-date">{event.event_date ? formatDate(event.event_date) : "Date to follow"}</p>
           {!teaser && (
-            <p className="text-xl">
+            <p className="poster-type poster-place">
               {event.event_time || event.venue
                 ? [event.event_time && formatTime(event.event_time), event.venue].filter(Boolean).join(", ")
                 : "Details to follow"}

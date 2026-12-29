@@ -18,7 +18,7 @@ export default async function SectionsPage({ params }: PageProps<"/events/[id]/s
       // Only what the invitation itself shows.
       event={{
         name: event.name, event_date: event.event_date, event_time: event.event_time, venue: event.venue, message: event.message,
-        photo_alt: event.photo_alt, font: event.font, theme: event.theme, ink: event.ink, palette: event.palette, dress_code: event.dress_code, attire: event.attire,
+        photo_alt: event.photo_alt, font: event.font, text_font: event.text_font, theme: event.theme, ink: event.ink, palette: event.palette, dress_code: event.dress_code, attire: event.attire,
       }}
       photo={await photoUrl(event.photo_path)}
       decor={(await photoUrls(event.decor_paths)).map((p) => p.url)}

@@ -153,7 +153,9 @@ Organizers pick one per event, shown to them as the theme. Each comes with its t
 **The Long Name Rule.** Event names wrap and step down in size. They are never truncated or allowed to overflow.
 
 ### Organizer lettering
-The event name and date can use Gig poster (Bricolage Grotesque, default), Storybook serif (Young Serif), Tall headline (Anton) or Soft and round (Fredoka). Premade themes also use Flowing script (Great Vibes), Fine serif (Bodoni Moda), Art deco (Italiana), Party swash (Shrikhand), Heavy slab (Alfa Slab One) and Wide modern (Unbounded). Body text always stays Atkinson Hyperlegible Next.
+The event name and date can use Gig poster (Bricolage Grotesque, default), Storybook serif (Young Serif), Tall headline (Anton) or Soft and round (Fredoka). Premade themes also use Flowing script (Great Vibes), Fine serif (Bodoni Moda), Art deco (Italiana), Party swash (Shrikhand), Heavy slab (Alfa Slab One) and Wide modern (Unbounded). These also set the time and venue line.
+
+The rest of the invitation (greeting, message, attire, section text and headings, reply card) has its own choice: Clear sans (Atkinson Hyperlegible Next, default), Book serif (Literata), Classic serif (EB Garamond), Soft rounded (Nunito), Slim and elegant (Josefin Sans), Typewriter (Courier Prime) and Neat handwriting (Patrick Hand). Organizer screens always stay in Atkinson.
 
 ### Occasion themes
 Twenty-five premade themes, five each for weddings, birthdays, anniversaries, outings and corporate events, defined in `src/lib/themes.ts`. Each has its own paired colours (text meets 4.5:1), flat hand-drawn artwork, lettering and one of six layouts (poster, centred, frame, arch, band, ticket). The artwork is shapes only, so the same drawing serves the page and the email. Floral, deco and script ornament is allowed inside these themes; the plain colour themes stay as before.
@@ -162,7 +164,7 @@ Twenty-five premade themes, five each for weddings, birthdays, anniversaries, ou
 
 The system is flat, like ink on card. Depth comes from the contrast between the event ink and the Paper stub, and from perforated tear lines. There are no shadows at rest. Only overlays that float above content (menus, dialogs) get a soft one.
 
-On organizer screens motion is responsive, not choreographed: 150 to 250ms with an ease-out curve, for screens settling in and for state changes. Waiting is always shown, with words: a ticket stub and placeholder shapes while a screen loads, a ring on the button or link at work, and a pulse where a photo, map or video has not arrived. The invitation is the exception: each design has its own entrance for its artwork and name (`src/app/motion.css`), playing once and finishing within 5 seconds, replayable by tapping the artwork. Sections further down settle in as they are scrolled to. The stub is still stamped when a reply is sent. With reduced motion, everything is simply there.
+On organizer screens motion is responsive, not choreographed: 150 to 250ms with an ease-out curve, for screens settling in and for state changes. Waiting is always shown, with words: a ticket stub and placeholder shapes while a screen loads, a ring on the button or link at work, and a pulse where a photo, map or video has not arrived. The invitation is the exception: each design has its own entrance for its artwork and name (`src/app/motion.css`), playing once and finishing within 5 seconds, replayable by tapping the artwork. Sections further down settle in as they are scrolled to. The stub is still stamped when a reply is sent. After the entrance, small parts of each design idle (`src/app/idle.css`): leaves sway, balloons bob, flames flicker, the role tag nods, attire dots bob. Names and dates never move. Guests can stop it with Pause animations. With reduced motion, everything is simply there.
 
 ### Named Rules
 **The Printed Flat Rule.** No gradients, glass or glow. If a surface needs separating, change its ink or add a perforation.
@@ -229,6 +231,11 @@ The event header lists what is left before guests have their links and marks the
 
 ### Screen Layout
 Organizer screens share one centred column (72rem) that the top bar and footer line up with. An event's header is the name and guest page links on one line, a one-line checklist, then one row of tabs that slides sideways on phones and stays at the top on larger screens. Editors put the work on the left and what it affects on the right (preview, outline, people); on phones these stack. Single-message screens share one narrow centred column.
+
+Page section editors show unsaved choices in the preview at once and mark the section "Not saved". Sections and the page outline can be minimized. On phones, Edit and Preview are two views.
+
+### Brand and home page
+The mark is a marigold admit-one ticket with a heart, tipped slightly, on a plum square (`src/app/icon.svg`), with "Save the Date" in Bricolage Grotesque beside it (`Logo`). The home page is a live invitation: as each capability is described, the real invitation component changes beside the words, and the page takes its colours, opening out from the invitation. Behind it, paper tickets and confetti drift on a canvas. Pause motion stops all of it; reduced motion shows it still.
 
 ### Navigation
 Admin only: a simple top bar with the event switcher, then tabs for Invitation, Guests and Admins. Invitations have no navigation.

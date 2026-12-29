@@ -1,13 +1,14 @@
 "use client";
 
-import { startTransition, useActionState, useOptimistic, useState, useTransition } from "react";
+import { startTransition, useActionState, useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { placedSections } from "@/components/PageSections";
 import { Poster, type PosterEvent } from "@/components/Poster";
 import { Busy } from "@/components/Loading";
 import { Notice } from "@/components/ui";
-import { inPageOrder, MAX_SECTIONS, MAX_SLIDES, SECTION_NAMES, type Section, type SectionType } from "@/lib/sections";
+import { inPageOrder, MAX_SECTIONS, MAX_SLIDES, SECTION_NAMES, youtubeId, type Section, type SectionType } from "@/lib/sections";
+import { parseBlocks, type Block } from "@/lib/richtext";
 import { shrink } from "@/lib/shrink";
-import type { Place } from "@/lib/designs";
+import type { Design, Place, Shape } from "@/lib/designs";
 import { colourProps, themeOf, type Occasion } from "@/lib/themes";
 import type { FormState } from "@/lib/types";
 import type { Video } from "@/lib/youtube";
@@ -18,7 +19,19 @@ import { RichEditor } from "./RichEditor";
 
 type Photo = { path: string; url: string };
 
-function VideoFields({ eventId, section, canSearch }: { eventId: string; section: Extract<Section, { type: "media" }>; canSearch: boolean }) {
+/** What has been changed in a section's form and not saved yet. Only the preview uses it. */
+type Draft = Partial<{ title: string; design: Design; shape: Shape; body: Block[]; mode: "video" | "music"; videoId: string; captions: Record<string, string> }>;
+
+/** The section as it would look if saved now. */
+function drafted(section: Section, draft?: Draft): Section {
+  if (!draft) return section;
+  const { captions, ...fields } = draft;
+  const next = { ...section, ...fields } as Section;
+  if (next.type === "slider" && captions) return { ...next, photos: next.photos.map((p) => ({ ...p, caption: captions[p.path] ?? p.caption })) };
+  return next;
+}
+
+function VideoFields({ eventId, section, canSearch, onPick }: { eventId: string; section: Extract<Section, { type: "media" }>; canSearch: boolean; onPick: (videoId: string) => void }) {
   const [link, setLink] = useState(section.videoId ? `https://youtu.be/${section.videoId}` : "");
   const [query, setQuery] = useState("");
   const [videos, setVideos] = useState<Video[]>([]);
@@ -73,6 +86,7 @@ function VideoFields({ eventId, section, canSearch }: { eventId: string; section
                     className="flex min-h-16 w-full items-center gap-3 px-3 py-2 text-left hover:bg-mist"
                     onClick={() => {
                       setLink(`https://youtu.be/${video.id}`);
+                      onPick(video.id);
                       setVideos([]);
                       setStatus(`Chose "${video.title}". Press Save section.`);
                     }}
@@ -172,17 +186,28 @@ function Slides({ eventId, section, photos }: { eventId: string; section: Extrac
 function SectionForm({
   eventId,
   section,
+  saved,
   index,
   photos,
   canSearch,
   occasion,
+  open,
+  unsaved,
+  onToggle,
+  onDraft,
 }: {
   eventId: string;
+  /** With unsaved changes applied. */
   section: Section;
+  saved: Section;
   index: number;
   photos: Photo[];
   canSearch: boolean;
   occasion?: Occasion;
+  open: boolean;
+  unsaved: boolean;
+  onToggle: () => void;
+  onDraft: (patch: Draft) => void;
 }) {
   const [state, save, saving] = useActionState(saveSection.bind(null, eventId, section.id), {} as FormState);
   const [other, setOther] = useState<FormState>({});
@@ -191,27 +216,55 @@ function SectionForm({
   const name = `${SECTION_NAMES[section.type]} ${index + 1}`;
   const run = (action: () => Promise<FormState>) => start(async () => setOther(await action()));
 
+  /** Passes each choice to the preview as soon as it is made. */
+  const read = (target: EventTarget) => {
+    if (!(target instanceof HTMLInputElement) || !target.name) return;
+    const { name: field, value } = target;
+    if (field === "title") onDraft({ title: value.trim() });
+    else if (field === "design") onDraft({ design: value as Design });
+    else if (field === "shape") onDraft({ shape: value as Shape });
+    else if (field === "mode") onDraft({ mode: value as "video" | "music" });
+    else if (field === "video") {
+      const videoId = value.trim() ? youtubeId(value) : "";
+      if (videoId !== null) onDraft({ videoId });
+    } else if (field.startsWith("caption:")) onDraft({ captions: { [field.slice(8)]: value.trim() } });
+  };
+  const body = `section-${section.id}`;
+
   return (
-    <li className="border-t border-edge pt-4">
+    <li className="border-t border-edge pt-2">
+      <h2 className="text-xl">
+        <button type="button" className="flex min-h-12 w-full items-center gap-3 text-left" aria-expanded={open} aria-controls={body} onClick={onToggle}>
+          <svg aria-hidden viewBox="0 0 24 24" className={`size-5 shrink-0 ${open ? "rotate-90" : ""}`} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg>
+          <span className="min-w-0 flex-1 break-words">
+            {name}
+            {!open && section.title && <span className="font-body text-base font-normal text-soft-plum"> {section.title}</span>}
+          </span>
+          {unsaved && <span className="shrink-0 rounded-pill bg-mist px-3 py-1 font-body text-sm">Not saved</span>}
+        </button>
+      </h2>
+      {/* Kept in the page while minimized, so nothing typed is lost. */}
       <form
+        id={body}
+        hidden={!open}
         aria-label={name}
-        className="grid gap-4"
+        className="mt-2 grid gap-4 [&[hidden]]:hidden"
+        onChange={(e) => read(e.target)}
         onSubmit={(e) => {
           e.preventDefault();
           const data = new FormData(e.currentTarget);
           startTransition(() => save(data));
         }}
       >
-        <h2 className="text-xl">{name}</h2>
         <label className="field">
           Heading (optional)
-          <input className="input" name="title" defaultValue={section.title} maxLength={80} />
+          <input className="input" name="title" defaultValue={saved.title} maxLength={80} />
         </label>
-        {section.type === "text" && <RichEditor name="body" initial={section.body} />}
-        {section.type === "slider" && <Slides eventId={eventId} section={section} photos={photos} />}
-        {section.type === "media" && <VideoFields eventId={eventId} section={section} canSearch={canSearch} />}
-        {section.type !== "text" && <ShapePicker value={section.shape} occasion={occasion} forVideo={section.type === "media"} />}
-        <DesignPicker value={section.design} occasion={occasion} />
+        {saved.type === "text" && <RichEditor name="body" initial={saved.body} onChange={(blocks) => onDraft({ body: parseBlocks(blocks) })} />}
+        {saved.type === "slider" && <Slides eventId={eventId} section={saved} photos={photos} />}
+        {saved.type === "media" && <VideoFields eventId={eventId} section={saved} canSearch={canSearch} onPick={(videoId) => onDraft({ videoId })} />}
+        {saved.type !== "text" && <ShapePicker value={saved.shape} occasion={occasion} forVideo={saved.type === "media"} />}
+        <DesignPicker value={saved.design} occasion={occasion} />
         <div className="flex flex-wrap items-center gap-4">
           <button type="submit" className="btn btn-primary" disabled={saving} aria-busy={saving}>{saving ? "Saving…" : "Save section"}</button>
           {asking ? (
@@ -267,23 +320,72 @@ export function SectionsEditor({
       setState(await placeSection(eventId, id, spot, before));
     });
   const occasion = themeOf(event)?.occasion;
-  const extra = placedSections({ sections: shown, photos, look, headings: "p" });
+
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const [touched, setTouched] = useState<string>();
+  const [closed, setClosed] = useState<string[]>([]);
+  const [outline, setOutline] = useState(true);
+  const [view, setView] = useState<"edit" | "preview">("edit");
+  const paper = useRef<HTMLDivElement>(null);
+  const live = shown.map((section) => drafted(section, drafts[section.id]));
+  const extra = placedSections({ sections: live, photos, look, headings: "p" });
+  const allClosed = shown.length > 0 && shown.every((section) => closed.includes(section.id));
+
+  // Brings the section being edited into sight within the preview, without moving the page.
+  useEffect(() => {
+    const box = paper.current;
+    const target = touched && box?.querySelector(`[data-section="${touched}"]`);
+    if (!box || !target) return;
+    const outer = box.getBoundingClientRect();
+    const inner = target.getBoundingClientRect();
+    if (inner.top < outer.top || inner.bottom > outer.bottom) box.scrollTop += inner.top - outer.top - 48;
+  }, [drafts, touched, view]);
+
+  const change = (id: string, patch: Draft) => {
+    setTouched(id);
+    setDrafts((all) => ({ ...all, [id]: { ...all[id], ...patch, ...(patch.captions && { captions: { ...all[id]?.captions, ...patch.captions } }) } }));
+  };
 
   return (
-    <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:grid-rows-[auto_auto_1fr]">
-      <p className="max-w-prose lg:col-start-1">
-        Optional extras on each guest&apos;s link. On a published event, saved changes appear right away.
-      </p>
-      {shown.length > 0 && (
-        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <Outline sections={shown} busy={moving} onPlace={place} />
-        </div>
-      )}
-      <div className="grid min-w-0 content-start gap-6 lg:col-start-1 lg:row-span-2 lg:row-start-2">
+    <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_26rem]">
+      <div role="group" aria-label="Show" className="flex gap-2 lg:hidden">
+        {(["edit", "preview"] as const).map((v) => (
+          <button key={v} type="button" className="chip capitalize" aria-pressed={view === v} onClick={() => setView(v)}>{v}</button>
+        ))}
+      </div>
+      <div className={`min-w-0 content-start gap-6 lg:col-start-1 lg:row-start-1 lg:grid ${view === "edit" ? "grid" : "hidden"}`}>
+        <p className="max-w-prose">
+          Optional extras on each guest&apos;s link. On a published event, saved changes appear right away.
+        </p>
+        {shown.length > 0 && (
+          <div className="flex flex-wrap items-center gap-x-6">
+            <button type="button" className="link" onClick={() => setClosed(allClosed ? [] : shown.map((section) => section.id))}>
+              {allClosed ? "Expand all sections" : "Minimize all sections"}
+            </button>
+            <button type="button" className="link" aria-expanded={outline} onClick={() => setOutline(!outline)}>
+              {outline ? "Hide page outline" : "Show page outline"}
+            </button>
+          </div>
+        )}
+        {shown.length > 0 && outline && <Outline sections={live} busy={moving} onPlace={place} />}
         {state.error && <Notice error={state.error} />}
-        <ul className="grid gap-6">
+        <ul className="grid gap-4">
           {shown.map((section, i) => (
-            <SectionForm key={section.id} eventId={eventId} section={section} index={i} photos={photos} canSearch={canSearch} occasion={occasion} />
+            <SectionForm
+              key={section.id}
+              eventId={eventId}
+              section={live[i]}
+              saved={section}
+              index={i}
+              photos={photos}
+              canSearch={canSearch}
+              occasion={occasion}
+              open={!closed.includes(section.id)}
+              // Compared rather than cleared on saving, so the preview never falls back while fresh data is on its way.
+              unsaved={JSON.stringify(live[i]) !== JSON.stringify(section)}
+              onToggle={() => setClosed((all) => (all.includes(section.id) ? all.filter((id) => id !== section.id) : [...all, section.id]))}
+              onDraft={(patch) => change(section.id, patch)}
+            />
           ))}
         </ul>
         {sections.length < MAX_SECTIONS ? (
@@ -300,9 +402,9 @@ export function SectionsEditor({
         {adding && <Busy label="Adding…" />}
       </div>
 
-      <section aria-label="Preview of saved sections" className="min-w-0 lg:col-start-2 lg:row-start-3">
-        <div {...colourProps(event)} className="grid min-w-0 gap-4 rounded-md bg-event p-4 text-on-event lg:sticky lg:top-16 lg:max-h-[80vh] lg:overflow-y-auto">
-          <p className="font-bold">Preview of saved sections</p>
+      <section aria-label="Preview" className={`min-w-0 lg:col-start-2 lg:row-start-1 lg:block ${view === "preview" ? "block" : "hidden"}`}>
+        <div ref={paper} {...colourProps(event)} className="grid min-w-0 gap-4 rounded-md bg-event p-4 text-on-event lg:sticky lg:top-16 lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto">
+          <p className="hint text-inherit">Preview. Changes show here at once; guests see them after you save.</p>
           <Poster preview event={event} photo={photo} decor={decor} greeting="Hi Sam, save the date." extra={extra} />
           <p className="rounded-md bg-paper p-4 text-center font-bold text-plum-ink">Reply card</p>
           {extra.reply}

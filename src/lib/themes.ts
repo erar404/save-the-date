@@ -32,6 +32,18 @@ export const FONTS = {
 } as const;
 export type Font = keyof typeof FONTS;
 
+/** For everything that isn't the name, date or venue. All stay readable in long paragraphs. */
+export const TEXT_FONTS = {
+  clear: "Clear sans",
+  book: "Book serif",
+  classic: "Classic serif",
+  soft: "Soft rounded",
+  slim: "Slim and elegant",
+  typewriter: "Typewriter",
+  hand: "Neat handwriting",
+} as const;
+export type TextFont = keyof typeof TEXT_FONTS;
+
 /** Email clients can't load web fonts reliably, so each lettering has a close system stand-in. */
 export const EMAIL_FONTS: Record<Font, string> = {
   poster: "'Trebuchet MS', Arial, sans-serif",
@@ -96,7 +108,7 @@ const frame = (body: string) => {
     /<(circle|path|rect|ellipse|polygon)\b([^>]*)\/>/g,
     // pathLength lets a line be drawn on; dashed lines keep their real length.
     (_, tag, attrs) =>
-      `<g class="p" style="--t:${(n++ / total).toFixed(3)}"><${tag}${attrs}${tag === "path" && !attrs.includes("dasharray") ? ' pathLength="1"' : ""}/></g>`,
+      `<g class="p" style="--t:${(n++ / total).toFixed(3)}"><g class="i"><${tag}${attrs}${tag === "path" && !attrs.includes("dasharray") ? ' pathLength="1"' : ""}/></g></g>`,
   );
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 140" width="1200" height="280" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${pieces}</svg>`;
 };

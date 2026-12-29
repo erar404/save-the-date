@@ -4,7 +4,7 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import { Poster } from "@/components/Poster";
 import { Notice } from "@/components/ui";
 import { colourProps } from "@/lib/themes";
-import { FONTS, type EventRow, type Font, type FormState } from "@/lib/types";
+import { FONTS, TEXT_FONTS, type EventRow, type Font, type FormState, type TextFont } from "@/lib/types";
 import { checkSlug, saveInvitation } from "./actions";
 import { Decorations } from "./Decorations";
 import { parseAttire } from "@/lib/attire";
@@ -58,6 +58,7 @@ export function Editor({
     photo_alt: event.photo_alt ?? "",
     ink: event.ink,
     font: event.font,
+    text_font: event.text_font,
     theme: event.theme ?? "",
     palette: event.palette ?? "",
     dress_code: event.dress_code ?? "",
@@ -210,12 +211,25 @@ export function Editor({
         <input type="hidden" name="ink" value={draft.ink} />
         <PalettePicker look={draft} value={draft.palette} onChange={(palette) => { setDraft((d) => ({ ...d, palette })); setDirty(true); }} />
         <fieldset className="grid gap-2">
-          <legend className="text-[0.9375rem] font-bold">Lettering</legend>
+          <legend className="text-[0.9375rem] font-bold">Headline lettering</legend>
+          <p className="hint">For the name, date, time and venue.</p>
           <div className="flex flex-wrap gap-2">
             {(Object.keys(FONTS) as Font[]).map((font) => (
               <label key={font} data-font={font} className="flex min-h-12 items-center gap-2 rounded-pill border-2 border-plum-ink px-5">
                 <input type="radio" name="font" value={font} checked={draft.font === font} onChange={() => { setDraft((d) => ({ ...d, font })); setDirty(true); }} />
                 <span className="poster-type text-xl">{FONTS[font]}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="grid gap-2">
+          <legend className="text-[0.9375rem] font-bold">Text lettering</legend>
+          <p className="hint">For the greeting, message, attire, page sections and reply card.</p>
+          <div className="flex flex-wrap gap-2">
+            {(Object.keys(TEXT_FONTS) as TextFont[]).map((font) => (
+              <label key={font} className="flex min-h-12 items-center gap-2 rounded-pill border-2 border-plum-ink px-5">
+                <input type="radio" name="text_font" value={font} checked={draft.text_font === font} onChange={() => { setDraft((d) => ({ ...d, text_font: font })); setDirty(true); }} />
+                <span data-text-font={font} className="text-lg">{TEXT_FONTS[font]}</span>
               </label>
             ))}
           </div>

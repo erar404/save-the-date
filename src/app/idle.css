@@ -1,0 +1,133 @@
+/*
+ * Idle motion: once the entrance is over, small parts of each design keep gently moving.
+ * Every shape sits in <g class="i"> inside its entrance wrapper <g class="p">, so the two never fight.
+ * A design picks a movement per piece with --i-a, and staggers pieces with --i-s (spread across the
+ * drawing) or --i-late. Every movement starts and ends at rest, so nothing jumps when it begins.
+ * Names and dates never move. It all stops with reduced motion or the Pause button.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @layer components {
+    [data-animate] [data-art] .i {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: var(--i-a, none) var(--i-d, 4s) ease-in-out infinite;
+      animation-delay: calc(2.5s + var(--t) * var(--i-s, 3s) + var(--i-late, 0s));
+    }
+
+    /* Weddings */
+    [data-art="wedding-garden"] .p:has(ellipse) { --i-a: i-sway; }
+    [data-art="wedding-garden"] .p:has(circle) { --i-a: i-breathe; --i-s: 6s; }
+    [data-art="wedding-midnight"] .p { --i-a: i-glow; --i-d: 5s; --i-s: 5s; }
+    [data-art="wedding-terracotta"] .p { --i-a: i-swell; --i-d: 6s; }
+    [data-art="wedding-terracotta"] .p .i { transform-origin: bottom; }
+    [data-art="wedding-terracotta"] .p:first-of-type .i { transform-origin: center; }
+    [data-art="wedding-blossom"] .p:has(circle) { --i-a: i-breathe; --i-d: 5s; --i-s: 7s; }
+    [data-art="wedding-blossom"] .p:has(ellipse) { --i-a: i-fall; --i-d: 7s; --i-s: 12s; }
+    [data-art="wedding-rings"] .p:nth-of-type(2) { --i-a: i-drift; --i-x: 5px; --i-s: 0s; }
+    [data-art="wedding-rings"] .p:nth-of-type(3) { --i-a: i-drift; --i-x: -5px; --i-s: 0s; }
+    [data-art="wedding-rings"] .p:has(polygon) { --i-a: i-twinkle; --i-s: 0s; }
+    [data-art="wedding-rings"] .p:nth-of-type(n + 5) { --i-a: i-breathe; --i-d: 3s; }
+
+    /* Birthdays */
+    [data-art="birthday-confetti"] .p:nth-of-type(odd) { --i-a: i-flutter; --i-d: 3.5s; --i-s: 4s; }
+    [data-art="birthday-balloons"] .p { --i-a: i-bob; --i-d: 4.5s; --i-s: 0s; }
+    [data-art="birthday-balloons"] .p:nth-of-type(6n + 4), [data-art="birthday-balloons"] .p:nth-of-type(6n + 5),
+    [data-art="birthday-balloons"] .p:nth-of-type(6n) { --i-late: 2.2s; }
+    [data-art="birthday-candles"] .p:has([fill="#ffc54d"]) { --i-a: i-flicker; --i-d: 1.3s; --i-s: 2s; }
+    [data-art="birthday-candles"] .p:has([fill="#ffc54d"]) .i { transform-origin: bottom; }
+    [data-art="birthday-disco"] .p:nth-of-type(3n) { --i-a: i-glow; --i-d: 1.8s; }
+    [data-art="birthday-disco"] .p:nth-of-type(3n + 1) { --i-a: i-glow; --i-d: 2.6s; }
+    [data-art="birthday-disco"] .p:has(polygon) { --i-a: i-twinkle; --i-d: 2.4s; }
+    [data-art="birthday-cake"] .p:nth-of-type(3n) { --i-a: i-twinkle; --i-d: 3s; --i-s: 5s; }
+
+    /* Anniversaries */
+    [data-art="anniversary-silver"] .p:has(ellipse) { --i-a: i-sway; --i-s: 4s; }
+    [data-art="anniversary-silver"] .p:nth-of-type(3) { --i-a: i-turn; --i-d: 14s; --i-s: 0s; }
+    [data-art="anniversary-ruby"] .p { --i-a: i-bob; --i-s: 0s; }
+    [data-art="anniversary-ruby"] .p:nth-of-type(4n + 3), [data-art="anniversary-ruby"] .p:nth-of-type(4n + 4) { --i-late: 2s; }
+    [data-art="anniversary-ruby"] .p:nth-of-type(n + 15) { --i-a: i-twinkle; --i-d: 2.8s; --i-s: 5s; --i-late: 0s; }
+    [data-art="anniversary-golden"] .p { --i-a: i-glow; --i-d: 4s; --i-s: 0s; }
+    [data-art="anniversary-golden"] .p:nth-of-type(even) { --i-late: 2s; }
+    [data-art="anniversary-golden"] .p:last-of-type { --i-a: i-breathe; --i-d: 6s; }
+    [data-art="anniversary-vinyl"] .p:has([fill="none"]) { --i-a: i-glow; --i-d: 2.4s; --i-s: 2.4s; }
+    [data-art="anniversary-hearts"] .p { --i-a: i-bob; --i-d: 3.6s; }
+    [data-art="anniversary-hearts"] .p:nth-of-type(-n + 2) { --i-a: i-beat; --i-d: 1.8s; --i-s: 0s; }
+
+    /* Outings */
+    [data-art="outing-beach"] .p:first-of-type { --i-a: i-breathe; --i-d: 5s; }
+    [data-art="outing-beach"] .p:nth-of-type(n + 2):nth-of-type(-n + 11) { --i-a: i-glow; --i-d: 3s; }
+    [data-art="outing-beach"] .p:nth-last-of-type(-n + 3) { --i-a: i-drift; --i-x: 18px; --i-d: 3.5s; --i-s: 12s; }
+    [data-art="outing-camp"] .p:nth-of-type(n + 3):has(circle) { --i-a: i-twinkle; --i-d: 3s; --i-s: 8s; }
+    [data-art="outing-camp"] .p:last-of-type { --i-a: i-flicker; --i-d: 1.1s; --i-s: 0s; }
+    [data-art="outing-camp"] .p:last-of-type .i { transform-origin: bottom; }
+    [data-art="outing-picnic"] .p { --i-a: i-drift; --i-x: 8px; --i-d: 6s; --i-s: 0s; }
+    [data-art="outing-picnic"] .p:has([width="600"]) { --i-a: i-bob; }
+    [data-art="outing-trail"] .p:has([stroke-dasharray]) { --i-a: i-march; --i-dash: -16px; --i-d: 1.4s; --i-s: 0s; }
+    [data-art="outing-trail"] .p:nth-last-of-type(-n + 2) { --i-a: i-beat; --i-d: 2.4s; }
+    [data-art="outing-road"] .p:has([stroke-width="6"]) { --i-a: i-road; --i-d: 1.2s; --i-s: 0s; }
+    [data-art="outing-road"] .p:nth-last-of-type(-n + 3) { --i-a: i-bob; --i-d: 3s; --i-s: 6s; }
+
+    /* Corporate events */
+    [data-art="corporate-summit"] .p:has(rect) { --i-a: i-swell; --i-d: 5s; --i-s: 4s; }
+    [data-art="corporate-summit"] .p:has(rect) .i { transform-origin: bottom; }
+    [data-art="corporate-boardroom"] .p:has(rect:not([fill="none"])) { --i-a: i-glow; --i-d: 3.5s; --i-s: 9s; }
+    [data-art="corporate-gala"] .p:has(polygon) { --i-a: i-twinkle; --i-d: 3s; --i-s: 6s; }
+    [data-art="corporate-gala"] .p:has(ellipse) { --i-a: i-sway; }
+    [data-art="corporate-launch"] .p:nth-of-type(-n + 6) { --i-a: i-glow; --i-d: 3s; --i-s: 16s; }
+    [data-art="corporate-launch"] .p:has([stroke-dasharray]) { --i-a: i-march; --i-dash: -17px; --i-d: 0.8s; --i-s: 0s; }
+    [data-art="corporate-launch"] .p:nth-last-of-type(-n + 3) { --i-a: i-bob; --i-d: 2.6s; --i-s: 0s; }
+    [data-art="corporate-team"] .p { --i-a: i-bob; --i-s: 0s; }
+    [data-art="corporate-team"] .p:nth-of-type(even) { --i-late: 2s; }
+
+    /* Plain colours: a slow wave along the dots. */
+    [data-art="plain"] .p { --i-a: i-bob; --i-d: 3s; --i-s: 3s; }
+
+    /* The rest of the invitation. */
+    [data-animate] .role { animation: t-stamp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.7s backwards, i-nod 7s ease-in-out 4s infinite; }
+    [data-animate] .swatches li > span:first-child { animation: i-bob 3.6s ease-in-out calc(3s + var(--i, 0) * 0.3s) infinite; }
+    [data-animate] .swatches li:nth-child(1) > span:first-child { animation-delay: 3s; }
+    [data-animate] .swatches li:nth-child(2) > span:first-child { animation-delay: 3.4s; }
+    [data-animate] .swatches li:nth-child(3) > span:first-child { animation-delay: 3.8s; }
+    [data-animate] .swatches li:nth-child(n + 4) > span:first-child { animation-delay: 4.2s; }
+    [data-animate] a[href="#reply"] { animation: i-nudge 5s ease-in-out 4s infinite; }
+    [data-animate] .decor img { animation: i-swell-all 7s ease-in-out infinite; }
+    @supports (animation-timeline: view()) {
+      [data-animate] .decor img {
+        animation: t-settle linear backwards, i-swell-all 7s ease-in-out infinite;
+        animation-timeline: view(), auto;
+        animation-range: entry 0% entry 60%, normal;
+      }
+    }
+    /* The printed band on the plain colours rolls along by exactly one repeat. */
+    [data-animate] .trim { animation: i-trim 2.4s linear infinite; }
+    [data-ink="forest"] .trim { --tile: 16px; }
+    [data-ink="night"] .trim { --tile: 24px; }
+    [data-ink="blush"] .trim { --tile: 22.63px; }
+    [data-ink="sky"] .trim { --tile: 26px; }
+  }
+
+  /* The Pause button. Entrances are left alone, so nothing is frozen half-arrived. */
+  [data-animate]:has([data-still]) :is([data-art] .i, .role, .swatches li > span, .decor img, .trim, a[href="#reply"]) {
+    animation: none;
+  }
+}
+
+@keyframes i-sway { 50% { rotate: 9deg; } }
+@keyframes i-breathe { 50% { scale: 1.12; } }
+@keyframes i-swell { 50% { scale: 1 1.07; } }
+@keyframes i-swell-all { 50% { scale: 1.03; } }
+@keyframes i-glow { 50% { opacity: 0.35; } }
+@keyframes i-twinkle { 50% { opacity: 0.25; scale: 0.7; } }
+@keyframes i-bob { 50% { translate: 0 -5px; } }
+@keyframes i-drift { 50% { translate: var(--i-x, 6px) 0; } }
+@keyframes i-flutter { 50% { translate: 3px 7px; rotate: 35deg; } }
+@keyframes i-flicker { 30% { scale: 0.88 1.14; rotate: -4deg; } 65% { scale: 1.07 0.92; rotate: 4deg; } }
+@keyframes i-turn { to { rotate: 1turn; } }
+@keyframes i-beat { 15% { scale: 1.1; } 30% { scale: 0.98; } 45% { scale: 1.06; } 60% { scale: 1; } }
+/* Petals let go, drift down out of sight, then come back where they began. */
+@keyframes i-fall { 55% { translate: -16px 46px; rotate: 130deg; opacity: 0; } 70% { translate: 0 0; rotate: 0deg; opacity: 0; } }
+@keyframes i-march { to { stroke-dashoffset: var(--i-dash, -16px); } }
+@keyframes i-road { 50% { translate: 0 8px; opacity: 0.55; } }
+@keyframes i-nod { 6% { rotate: -3deg; } 12% { rotate: 3deg; } 18% { rotate: 0deg; } }
+@keyframes i-nudge { 8% { translate: 0 -5px; } 16% { translate: 0 0; } }
+@keyframes i-trim { to { background-position-x: var(--tile, 16px); } }

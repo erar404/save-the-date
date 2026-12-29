@@ -10,14 +10,18 @@ const ALIGNMENT = [["justifyLeft", "Align left", "M3 6h18M3 12h12M3 18h16"], ["j
 const TAGS = { p: "p", h: "h3", quote: "blockquote" } as const;
 
 /** A small formatter. What it saves is read back into plain blocks, so no markup is ever stored. */
-export function RichEditor({ initial, name }: { initial: Block[]; name: string }) {
+export function RichEditor({ initial, name, onChange }: { initial: Block[]; name: string; onChange: (blocks: Block[]) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const picked = useRef<Range | null>(null);
   const [start] = useState(() => ({ __html: toHtml(initial) }));
   const [value, setValue] = useState(initial);
   const [link, setLink] = useState<string | null>(null);
 
-  const read = () => setValue(toBlocks(box.current!));
+  const read = () => {
+    const next = toBlocks(box.current!);
+    setValue(next);
+    onChange(next);
+  };
   /** Remembered so that choosing from a list or a colour well doesn't lose the selected words. */
   const remember = () => {
     const selection = getSelection();
