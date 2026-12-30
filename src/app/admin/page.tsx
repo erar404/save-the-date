@@ -52,7 +52,11 @@ export default async function WebAdminPage() {
       <AdminTabs current="/admin" />
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <section className="grid content-start gap-4">
-          <h1 className="text-3xl">Events</h1>
+          <div className="flex flex-wrap items-center justify-between gap-x-4">
+            <h1 className="text-3xl">Events</h1>
+            {/* On a narrow screen the form sits below every event. */}
+            <a href="#new-event" className="link lg:hidden">New event</a>
+          </div>
           {list.length === 0 && <p>No events yet. Create the first one.</p>}
           <Finder
             label="Find an event"
@@ -100,7 +104,7 @@ export default async function WebAdminPage() {
         </section>
 
         <div className="grid content-start gap-10">
-          <section className="grid gap-3">
+          <section id="new-event" className="grid scroll-mt-4 gap-3">
             <h2 className="text-xl">New event</h2>
             <NewEventForm site={new URL(requireEnv("APP_URL")).host} />
           </section>

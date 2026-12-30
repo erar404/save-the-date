@@ -352,6 +352,23 @@
   .affix > .input {
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   }
+  /* On a phone the start of the address takes its own line, so neither half is cut off. */
+  @media (max-width: 39.99rem) {
+    .affix {
+      flex-direction: column;
+    }
+    .affix > span {
+      max-width: none;
+      min-height: 2.25rem;
+      justify-content: flex-end;
+      border-right: 1px solid var(--color-edge);
+      border-bottom: 0;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    }
+    .affix > .input {
+      border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    }
+  }
   /* Tabbing must not leave a control behind a bar pinned to the top or bottom. */
   html:has(.savebar) {
     scroll-padding-block: 9rem 7rem;
@@ -462,6 +479,86 @@
   }
   .art-small svg {
     height: 56px;
+  }
+  /* Ornaments down the sides and along the foot. The padding keeps every word clear of them. */
+  .trimmed {
+    --rail: clamp(1.5rem, 6vw, 4.5rem);
+    position: relative;
+    padding-inline: var(--rail);
+  }
+  .trimmed-small {
+    --rail: 1.75rem;
+  }
+  .rail {
+    position: absolute;
+    top: 11rem;
+    bottom: calc(var(--rail) * 1.6);
+    width: var(--rail);
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--rail) * 0.45);
+    overflow: clip;
+    pointer-events: none;
+  }
+  .rail[data-trim="left"] {
+    left: 0;
+  }
+  .rail[data-trim="right"] {
+    right: 0;
+    scale: -1 1;
+  }
+  .rail > span,
+  .foot .row > span {
+    flex: none;
+    width: var(--rail);
+    aspect-ratio: 1;
+  }
+  .rail > span:nth-child(3n + 2) {
+    scale: 0.75;
+  }
+  .foot {
+    position: relative;
+    grid-column: 1 / -1;
+    margin-inline: calc(var(--rail) * -1);
+    /* The long row of pieces must not widen the page. */
+    contain: inline-size;
+    min-width: 0;
+    overflow: clip;
+    pointer-events: none;
+  }
+  .foot .row {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding-bottom: calc(var(--rail) * 0.3);
+  }
+  .foot .row > span {
+    width: calc(var(--rail) * 1.3);
+    margin-inline: calc(var(--rail) * -0.08);
+  }
+  .foot .row > span:nth-child(3n) {
+    width: calc(var(--rail) * 1.8);
+  }
+  .foot .row > span:nth-child(4n + 1) {
+    width: var(--rail);
+    translate: 0 -35%;
+  }
+  .ground {
+    position: absolute;
+    inset: auto 0 0;
+  }
+  .ground svg {
+    display: block;
+    width: 100%;
+    height: calc(var(--rail) * 0.9);
+  }
+  .rail svg,
+  .foot .row svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
   }
   /* Compositions for the premade themes. */
   [data-layout="center"],

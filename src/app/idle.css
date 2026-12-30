@@ -106,6 +106,28 @@
     [data-ink="sky"] .trim { --tile: 26px; }
   }
 
+  /* Side and foot ornaments rock gently, and grow in as they are scrolled to. */
+  @layer components {
+    .rail > span,
+    .foot .row > span {
+      content-visibility: auto;
+    }
+    :is(.rail, .foot .row) svg {
+      transform-origin: 50% 90%;
+      animation: i-rock 5s ease-in-out calc(var(--i, 0) * -0.7s) infinite;
+    }
+    @supports (animation-timeline: view()) {
+      :is(.rail, .foot .row) svg {
+        animation: i-rock 5s ease-in-out calc(var(--i, 0) * -0.7s) infinite, t-grow-in linear backwards;
+        animation-timeline: auto, view();
+        animation-range: normal, entry 0% entry 90%;
+      }
+    }
+    .trimmed:has([data-still]) :is(.rail, .foot .row) svg {
+      animation: none;
+    }
+  }
+
   /* The Pause button. Entrances are left alone, so nothing is frozen half-arrived. */
   [data-animate]:has([data-still]) :is([data-art] .i, .role, .swatches li > span, .decor img, .trim, a[href="#reply"]) {
     animation: none;
@@ -113,6 +135,8 @@
 }
 
 @keyframes i-sway { 50% { rotate: 9deg; } }
+@keyframes i-rock { 25% { rotate: 7deg; } 75% { rotate: -7deg; } }
+@keyframes t-grow-in { from { scale: 0.2; opacity: 0; } }
 @keyframes i-breathe { 50% { scale: 1.12; } }
 @keyframes i-swell { 50% { scale: 1 1.07; } }
 @keyframes i-swell-all { 50% { scale: 1.03; } }

@@ -9,6 +9,7 @@ import { isPlaceId, mapEmbedUrl, mapLink } from "../src/lib/maps.ts";
 import { parseSections, youtubeId } from "../src/lib/sections.ts";
 import { lookupVideo, searchVideos } from "../src/lib/youtube.ts";
 import { FONTS, INK_COLOURS, lookOf, OCCASIONS, THEMES } from "../src/lib/themes.ts";
+import { TRIMMED_MOTIFS, trimmingsOf } from "../src/lib/trimmings.ts";
 
 test("every occasion has five readable themes of its own", () => {
   for (const occasion of Object.keys(OCCASIONS))
@@ -119,4 +120,13 @@ test("attire colours are checked and named", () => {
   assert.deepEqual(parseAttire([{ colour: "#112233", label: "Sponsors" }, { colour: "red" }, null, { colour: "#aabbcc;x" }]), [{ colour: "#112233", label: "Sponsors" }]);
   assert.equal(parseAttire(Array(9).fill({ colour: "#112233" })).length, 6);
   assert.deepEqual(parseAttire("nope"), []);
+});
+
+test("every theme has its own side and foot ornaments", () => {
+  for (const motif of Object.keys(THEMES)) assert.ok(TRIMMED_MOTIFS.includes(motif), `${motif} has none`);
+  for (const motif of TRIMMED_MOTIFS) {
+    const { pieces, ground } = trimmingsOf(motif, "#111111", "#222222", "#eeeeee");
+    assert.equal(pieces.length, 2);
+    for (const drawing of [...pieces, ground]) assert.ok(!/NaN|undefined/.test(drawing), `${motif}: bad drawing`);
+  }
 });

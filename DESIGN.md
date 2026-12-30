@@ -237,6 +237,9 @@ Page section editors show unsaved choices in the preview at once and mark the se
 ### Brand and home page
 The mark is a marigold admit-one ticket with a heart, tipped slightly, on a plum square (`src/app/icon.svg`), with "Save the Date" in Bricolage Grotesque beside it (`Logo`). The home page is a live invitation: as each capability is described, the real invitation component changes beside the words, and the page takes its colours, opening out from the invitation. Behind it, paper tickets and confetti drift on a canvas. Pause motion stops all of it; reduced motion shows it still.
 
+### Invitation ornaments
+Each theme has two small drawn pieces and a ground (`src/lib/trimmings.ts`) that run down both sides and along the foot of the invitation. They live in the side padding and never sit behind text. A new theme needs its own entry.
+
 ### Phones
 Below 640px the main action of a form fills the width. Below 768px the event tabs are a three-column grid so all six show, the guest list becomes two-column records, and Edit and Preview split the width.
 

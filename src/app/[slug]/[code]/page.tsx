@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { placedSections } from "@/components/PageSections";
 import { Poster } from "@/components/Poster";
 import { Status } from "@/components/Status";
+import { Trimmings } from "@/components/Trimmings";
 import { VenueMap } from "@/components/VenueMap";
 import { Colophon } from "@/components/ui";
 import { requireEnv } from "@/lib/env";
@@ -41,8 +42,8 @@ export default async function InvitationPage({ params }: PageProps<"/[slug]/[cod
   const extra = placedSections({ sections, photos: await photoUrls(sectionPaths(sections)), look: lookOf(event) });
 
   return (
-    <main {...colourProps(event)} data-text-font={event.text_font} className="grid flex-1 bg-event text-on-event lg:grid-cols-[1fr_28rem]">
-      <div className="flex min-w-0 flex-col gap-10 p-6 sm:p-12">
+    <main {...colourProps(event)} data-text-font={event.text_font} className="trimmed grid flex-1 bg-event text-on-event lg:grid-cols-[1fr_28rem]">
+      <div className="flex min-w-0 flex-col gap-10 px-2 py-6 sm:px-4 sm:py-12">
         <Poster
           event={event}
           photo={await photoUrl(event.photo_path)}
@@ -63,8 +64,8 @@ export default async function InvitationPage({ params }: PageProps<"/[slug]/[cod
           }
         />
       </div>
-      <div className="p-4 sm:p-8 lg:sticky lg:top-0 lg:max-h-dvh lg:self-start lg:overflow-y-auto">
-        <section id="reply" aria-label="Your reply" className="rounded-md bg-paper p-6 text-plum-ink">
+      <div className="py-4 sm:p-4 lg:sticky lg:top-0 lg:max-h-dvh lg:self-start lg:overflow-y-auto">
+        <section id="reply" aria-label="Your reply" className="rounded-md bg-paper p-4 text-plum-ink sm:p-6">
           {event.reply_by && !closed && <p className="hint mb-3">Please reply by {formatDate(event.reply_by)}.</p>}
           <Stub
             slug={slug}
@@ -77,7 +78,8 @@ export default async function InvitationPage({ params }: PageProps<"/[slug]/[cod
         </section>
         {extra.reply && <div className="pt-8">{extra.reply}</div>}
       </div>
-      <Colophon className="px-6 pb-6 sm:px-12 lg:col-start-1" />
+      <Colophon className="px-2 pb-6 sm:px-4 lg:col-start-1" />
+      <Trimmings event={event} />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { Trimmings } from "@/components/Trimmings";
 import { Poster } from "@/components/Poster";
 import { Notice } from "@/components/ui";
 import { colourProps } from "@/lib/themes";
@@ -275,8 +276,13 @@ export function Editor({
       </div>
 
       <section aria-label="Preview" className={`${view === "preview" ? "block" : "hidden"} lg:block`}>
-        <div {...colourProps(draft)} className="rounded-md bg-event p-6 text-on-event lg:sticky lg:top-16">
-          <Poster preview event={draft} photo={shownPhoto} decor={decor.map((d) => d.url)} greeting="Hi Sam, save the date." />
+        <div {...colourProps(draft)} className="rounded-md bg-event text-on-event lg:sticky lg:top-16">
+          <div className="trimmed trimmed-small overflow-clip rounded-md pt-6">
+            <div className="px-2 pb-6">
+              <Poster preview event={draft} photo={shownPhoto} decor={decor.map((d) => d.url)} greeting="Hi Sam, save the date." />
+            </div>
+            <Trimmings event={draft} />
+          </div>
         </div>
       </section>
     </div>

@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { placedSections } from "@/components/PageSections";
+import { Trimmings } from "@/components/Trimmings";
 import { Poster, type PosterEvent } from "@/components/Poster";
 import { Busy } from "@/components/Loading";
 import { Notice } from "@/components/ui";
@@ -403,11 +404,16 @@ export function SectionsEditor({
       </div>
 
       <section aria-label="Preview" className={`min-w-0 lg:col-start-2 lg:row-start-1 lg:block ${view === "preview" ? "block" : "hidden"}`}>
-        <div ref={paper} {...colourProps(event)} className="grid min-w-0 gap-4 rounded-md bg-event p-4 text-on-event lg:sticky lg:top-16 lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto">
+        <div ref={paper} {...colourProps(event)} className="min-w-0 rounded-md bg-event text-on-event lg:sticky lg:top-16 lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto">
+          <div className="trimmed trimmed-small pt-4">
+          <div className="grid min-w-0 gap-4 px-2 pb-4">
           <p className="hint text-inherit">Preview. Changes show here at once; guests see them after you save.</p>
           <Poster preview event={event} photo={photo} decor={decor} greeting="Hi Sam, save the date." extra={extra} />
           <p className="rounded-md bg-paper p-4 text-center font-bold text-plum-ink">Reply card</p>
           {extra.reply}
+          </div>
+          <Trimmings event={event} />
+          </div>
         </div>
       </section>
     </div>

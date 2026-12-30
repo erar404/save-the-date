@@ -72,32 +72,32 @@ export type Theme = {
 
 // ---- drawing helpers, on a 600 by 140 canvas ----
 
-const each = (n: number, draw: (i: number) => string) => Array.from({ length: n }, (_, i) => draw(i)).join("");
+export const each = (n: number, draw: (i: number) => string) => Array.from({ length: n }, (_, i) => draw(i)).join("");
 /** A repeatable scatter: the same numbers every time. */
 const noise = (i: number, seed: number) => {
   const v = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453;
   return v - Math.floor(v);
 };
-const dot = (x: number, y: number, r: number, fill: string) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
-const ring = (x: number, y: number, r: number, stroke: string, width = 3) =>
+export const dot = (x: number, y: number, r: number, fill: string) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+export const ring = (x: number, y: number, r: number, stroke: string, width = 3) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${stroke}" stroke-width="${width}"/>`;
-const line = (d: string, stroke: string, width = 3, extra = "") =>
+export const line = (d: string, stroke: string, width = 3, extra = "") =>
   `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" ${extra}/>`;
-const shape = (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`;
-const leaf = (x: number, y: number, angle: number, size: number, fill: string) =>
+export const shape = (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`;
+export const leaf = (x: number, y: number, angle: number, size: number, fill: string) =>
   `<ellipse cx="${x + size}" cy="${y}" rx="${size}" ry="${size * 0.45}" fill="${fill}" transform="rotate(${angle} ${x} ${y})"/>`;
-const flower = (x: number, y: number, r: number, petal: string, heart: string) =>
+export const flower = (x: number, y: number, r: number, petal: string, heart: string) =>
   each(5, (i) => {
     const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
     return dot(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r), r * 0.72, petal);
   }) + dot(x, y, r * 0.55, heart);
-const star = (x: number, y: number, r: number, fill: string, points = 5, inner = 0.42) =>
+export const star = (x: number, y: number, r: number, fill: string, points = 5, inner = 0.42) =>
   `<polygon fill="${fill}" points="${Array.from({ length: points * 2 }, (_, i) => {
     const a = (i / (points * 2)) * Math.PI * 2 - Math.PI / 2;
     const d = i % 2 ? r * inner : r;
     return `${(x + Math.cos(a) * d).toFixed(1)},${(y + Math.sin(a) * d).toFixed(1)}`;
   }).join(" ")}"/>`;
-const heartPath = (x: number, y: number, s: number) =>
+export const heartPath = (x: number, y: number, s: number) =>
   `M${x} ${y + s * 0.9}C${x - s * 1.4} ${y} ${x - s} ${y - s} ${x} ${y - s * 0.3}C${x + s} ${y - s} ${x + s * 1.4} ${y} ${x} ${y + s * 0.9}Z`;
 
 /** Wraps each shape so it can be animated, numbered by its place in the drawing. */
