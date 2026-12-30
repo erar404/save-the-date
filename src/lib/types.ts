@@ -35,6 +35,11 @@ export type EventRow = {
   /** Read through parseSections, never directly. */
   sections: unknown;
   reply_by: string | null;
+  /** Extra details the public address shows. See PUBLIC_DETAILS. */
+  public_show: string[];
+  public_note: string | null;
+  public_signup: boolean;
+  public_plus_ones: number;
   status: "draft" | "published" | "cancelled";
   archived_at: string | null;
 };

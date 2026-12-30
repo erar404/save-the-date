@@ -41,7 +41,7 @@ export function Poster({
   greeting?: string;
   /** This guest's task at the event. */
   role?: string | null;
-  /** The public address shows only the name, date and photo. */
+  /** The public address. Pass only what it may show: nothing missing is announced as still to come. */
   teaser?: boolean;
   action?: React.ReactNode;
   /** Where the venue is, below the details. */
@@ -75,7 +75,7 @@ export function Poster({
         </Title>
         <div>
           <p className="poster-type poster-date">{event.event_date ? formatDate(event.event_date) : "Date to follow"}</p>
-          {!teaser && (
+          {(!teaser || event.event_time || event.venue) && (
             <p className="poster-type poster-place">
               {event.event_time || event.venue
                 ? [event.event_time && formatTime(event.event_time), event.venue].filter(Boolean).join(", ")
@@ -86,11 +86,11 @@ export function Poster({
       </div>
       {extra.headline}
       {action}
-      {!teaser && event.message && <p className="max-w-[65ch] whitespace-pre-line">{event.message}</p>}
+      {event.message && <p className="max-w-[65ch] whitespace-pre-line">{event.message}</p>}
       {extra.message}
       {map}
       {extra.map}
-      {!teaser && <Attire dressCode={event.dress_code} attire={event.attire} />}
+      <Attire dressCode={event.dress_code} attire={event.attire} />
       {extra.attire}
       {photo && (
         <LoadingImage src={photo} alt={event.photo_alt ?? ""} className="max-h-[70vh] w-full max-w-xl rounded-md object-cover" />

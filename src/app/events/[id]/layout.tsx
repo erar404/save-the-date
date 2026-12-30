@@ -11,10 +11,11 @@ export default async function EventLayout({ children, params }: LayoutProps<"/ev
   const { id } = await params;
   const { viewer, supabase, event } = await requireEvent(id);
   const count = () => supabase.from("guests").select("id", { count: "exact", head: true }).eq("event_id", id);
-  const [guests, emailable, waiting] = await Promise.all([
+  const [guests, emailable, waiting, signups] = await Promise.all([
     count(),
     count().not("email", "is", null),
     count().not("email", "is", null).is("emailed_at", null),
+    supabase.from("guest_signups").select("id", { count: "exact", head: true }).eq("event_id", id).eq("status", "pending"),
   ]);
   const home = `/events/${id}`;
   const steps = [
@@ -40,7 +41,7 @@ export default async function EventLayout({ children, params }: LayoutProps<"/ev
         <CopyAddress url={`${requireEnv("APP_URL")}/${event.slug}`} />
       </div>
       {event.status !== "cancelled" && <Checklist steps={steps} />}
-      <Tabs id={id} />
+      <Tabs id={id} waiting={signups.count ?? 0} />
       {children}
     </AdminShell>
   );

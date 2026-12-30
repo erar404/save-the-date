@@ -241,7 +241,7 @@ The mark is a marigold admit-one ticket with a heart, tipped slightly, on a plum
 Each theme has two small drawn pieces and a ground (`src/lib/trimmings.ts`) that run down both sides and along the foot of the invitation. They live in the side padding and never sit behind text. A new theme needs its own entry.
 
 ### Phones
-Below 640px the main action of a form fills the width. Below 768px the event tabs are a three-column grid so all six show, the guest list becomes two-column records, and Edit and Preview split the width.
+Below 640px the main action of a form fills the width. Below 768px the event tabs are a four-column grid so all eight show, the guest list becomes two-column records, and Edit and Preview split the width.
 
 ### Navigation
 Admin only: a simple top bar with the event switcher, then tabs for Invitation, Guests and Admins. Invitations have no navigation.
