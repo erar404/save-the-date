@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, startTransition } from "react";
+import { useActionState, useEffect, useId, useRef, startTransition } from "react";
 import type { FormState } from "@/lib/types";
 import { Notice } from "./ui";
 
@@ -24,6 +24,20 @@ export function ActionForm({
 }) {
   const [state, run, pending] = useActionState(action, {});
   const form = useRef<HTMLFormElement>(null);
+  const notice = useId();
+
+  // Marks the field an error is about, and goes there.
+  useEffect(() => {
+    const input = state.field ? form.current?.elements.namedItem(state.field) : null;
+    if (!(input instanceof HTMLElement)) return;
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", notice);
+    input.focus();
+    return () => {
+      input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
+    };
+  }, [state, notice]);
 
   useEffect(() => {
     if (!state.ok || !resetOnOk) return;
@@ -46,7 +60,7 @@ export function ActionForm({
       <button type="submit" disabled={pending} aria-busy={pending} className={`btn btn-${variant} justify-self-start`}>
         {pending ? pendingLabel : submit}
       </button>
-      <Notice {...state} />
+      <Notice {...state} id={notice} />
     </form>
   );
 }

@@ -191,11 +191,18 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+  .field > * {
+    min-width: 0;
+  }
   .field {
+    grid-template-columns: minmax(0, 1fr);
     display: grid;
     gap: 0.25rem;
     font-size: 0.9375rem;
     font-weight: 700;
+  }
+  .input[aria-invalid="true"] {
+    border: 2px solid var(--color-error);
   }
   .input {
     width: 100%;
@@ -344,6 +351,15 @@
   }
   .affix > .input {
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+  /* Tabbing must not leave a control behind a bar pinned to the top or bottom. */
+  html:has(.savebar) {
+    scroll-padding-block: 9rem 7rem;
+  }
+  /* One long word or wide control must not stretch a whole column, which very large text would do. */
+  .desk .grid > *,
+  .desk .flex-wrap > * {
+    min-width: 0;
   }
   .perforation {
     border-top: 3px dashed var(--color-edge);

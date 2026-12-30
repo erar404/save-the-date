@@ -9,6 +9,7 @@ import { requireEnv } from "@/lib/env";
 import { requireWebAdmin } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { AdminTabs } from "./AdminTabs";
 import { addWebAdmin, deleteEvent, removeWebAdmin, setArchived } from "./actions";
 import { NewEventForm } from "./forms";
 import { colourProps } from "@/lib/themes";
@@ -48,6 +49,7 @@ export default async function WebAdminPage() {
 
   return (
     <AdminShell viewer={viewer}>
+      <AdminTabs current="/admin" />
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <section className="grid content-start gap-4">
           <h1 className="text-3xl">Events</h1>

@@ -134,17 +134,6 @@
 .home-stage .art + button {
   display: none;
 }
-.home-burst {
-  position: absolute;
-  z-index: -1;
-  inset: -22%;
-  display: none;
-  border-radius: 50%;
-  background: repeating-conic-gradient(currentColor 0 4deg, transparent 0 15deg);
-  -webkit-mask: radial-gradient(closest-side, #000 45%, transparent);
-  mask: radial-gradient(closest-side, #000 45%, transparent);
-  opacity: 0.16;
-}
 @media (min-width: 1024px) {
   .home-chapter {
     min-height: 90svh;
@@ -156,8 +145,35 @@
     padding: 0;
     background: none;
   }
-  .home-burst {
-    display: block;
+}
+
+.home-stub {
+  border: 2px dashed currentColor;
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.8rem;
+  font-weight: 700;
+}
+
+/* A phone held sideways: words on one side, the invitation full height on the other. */
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 500px) {
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 1.5rem;
+  }
+  .home-grid > :not(.home-stage) {
+    grid-column: 1;
+  }
+  .home-grid > .home-stage {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    height: 100svh;
+  }
+  .home-chapter {
+    min-height: 100svh;
+    scroll-margin-top: 0;
+  }
+  .home-title {
+    font-size: min(22vw, 24svh);
   }
 }
 
@@ -200,11 +216,12 @@
   }
   .home-title span:nth-child(2) { animation-delay: 0.12s; }
   .home-title span:nth-child(3) { animation-delay: 0.24s; }
-  .home-burst {
-    animation: spin 90s linear infinite;
-  }
   .floor-chair[data-taken] {
     animation: a-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--n) * 90ms) backwards;
+  }
+  /* The artwork plays a few rounds after each change, then rests, so an idle page stays light. */
+  .home [data-art] .i {
+    animation-iteration-count: 2 !important;
   }
   /* The new colours open out from the invitation. */
   html.home-wipe::view-transition {
@@ -225,6 +242,6 @@
 }
 
 /* Pause motion. */
-.home[data-still] :is([data-art] .i, .role, .swatches li > span, .trim, .home-burst) {
+.home[data-still] :is([data-art] .i, .role, .swatches li > span, .trim) {
   animation: none;
 }

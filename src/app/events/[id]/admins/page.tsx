@@ -1,5 +1,8 @@
+import { eventTitle } from "../title";
 import { AdminList, type Admin } from "@/components/AdminList";
 import { requireEvent } from "@/lib/auth";
+
+export const generateMetadata = eventTitle("Admins");
 
 export default async function AdminsPage({ params }: PageProps<"/events/[id]/admins">) {
   const { id } = await params;

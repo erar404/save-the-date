@@ -1,9 +1,12 @@
+import { eventTitle } from "./title";
 import { requireEvent } from "@/lib/auth";
 import { requireEnv } from "@/lib/env";
 import { loadGuests } from "@/lib/guests";
 import { rolesFor } from "@/lib/roles";
 import { themeOf } from "@/lib/themes";
 import { GuestList } from "./GuestList";
+
+export const generateMetadata = eventTitle("Guests");
 
 export default async function GuestsPage({ params }: PageProps<"/events/[id]">) {
   const { id } = await params;

@@ -129,7 +129,7 @@ function Row({ eventId, guest, link, canEmail, roles }: { eventId: string; guest
                 run={() => emailLink(eventId, guest.id)}
               />
             )}
-            <button type="button" className="link" aria-expanded={editing} aria-label={`${editing ? "Close" : "Edit"} ${guest.name}`} onClick={() => setEditing(!editing)}>
+            <button type="button" className="link min-w-11 justify-center" aria-expanded={editing} aria-label={`${editing ? "Close" : "Edit"} ${guest.name}`} onClick={() => setEditing(!editing)}>
               {editing ? "Close" : "Edit"}
             </button>
           </div>

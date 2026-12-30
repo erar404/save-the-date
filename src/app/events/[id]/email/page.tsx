@@ -1,8 +1,11 @@
+import { eventTitle } from "../title";
 import { requireEvent } from "@/lib/auth";
 import { requireEnv } from "@/lib/env";
 import { rolesFor } from "@/lib/roles";
 import { themeOf } from "@/lib/themes";
 import { EmailEditor } from "./EmailEditor";
+
+export const generateMetadata = eventTitle("Email");
 
 export default async function EmailPage({ params }: PageProps<"/events/[id]/email">) {
   const { id } = await params;

@@ -1,6 +1,6 @@
 /** Pure helpers. No server or browser dependencies, so they can be tested directly. */
 
-export const RESERVED_SLUGS = ["admin", "events", "signin", "signout", "auth", "api", "dev"];
+export const RESERVED_SLUGS = ["admin", "events", "signin", "signout", "auth", "api", "dev", "request"];
 
 export function slugify(name: string) {
   return name

@@ -1,9 +1,12 @@
+import { eventTitle } from "../title";
 import { ActionForm } from "@/components/ActionForm";
 import { requireEvent } from "@/lib/auth";
 import { requireEnv } from "@/lib/env";
 import { photoUrl, photoUrls } from "@/lib/photos";
 import { setStatus } from "./actions";
 import { Editor } from "./Editor";
+
+export const generateMetadata = eventTitle("Invitation");
 
 export default async function InvitationPage({ params }: PageProps<"/events/[id]/invitation">) {
   const { id } = await params;

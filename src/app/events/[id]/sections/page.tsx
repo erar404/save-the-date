@@ -1,8 +1,11 @@
+import { eventTitle } from "../title";
 import { requireEvent } from "@/lib/auth";
 import { photoUrl, photoUrls } from "@/lib/photos";
 import { lookOf } from "@/lib/themes";
 import { parseSections, sectionPaths } from "@/lib/sections";
 import { SectionsEditor } from "./SectionsEditor";
+
+export const generateMetadata = eventTitle("Page sections");
 
 export default async function SectionsPage({ params }: PageProps<"/events/[id]/sections">) {
   const { id } = await params;

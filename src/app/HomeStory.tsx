@@ -13,7 +13,7 @@ import { FONTS, INK_COLOURS, lookOf, OCCASIONS, TEXT_FONTS, THEMES, type Font, t
 import { Backdrop } from "./Backdrop";
 import { TearStub } from "./TearStub";
 
-const BRAND = { bg: INK_COLOURS.marigold.bg, fg: INK_COLOURS.marigold.fg, accent: "#7a2f6b" };
+const BRAND = { bg: INK_COLOURS.marigold.bg, fg: INK_COLOURS.marigold.fg, accent: INK_COLOURS.forest.bg };
 const NIGHT = { bg: INK_COLOURS.night.bg, fg: INK_COLOURS.night.fg, accent: INK_COLOURS.marigold.bg };
 
 /** Made-up events, one for each occasion. */
@@ -111,6 +111,9 @@ export function HomeStory() {
   const [textFont, setTextFont] = useState<TextFont>("book");
   const [seated, setSeated] = useState(false);
   const [still, setStill] = useState(false);
+  // The lettering samples wait until they're reached, so their typefaces aren't downloaded up front.
+  const [tasted, setTasted] = useState(false);
+  if (chapter === "lettering" && !tasted) setTasted(true);
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
@@ -137,7 +140,7 @@ export function HomeStory() {
 
   // The chapter crossing the reading line decides what the invitation shows.
   useEffect(() => {
-    const narrow = window.matchMedia("(max-width: 1023px)").matches;
+    const narrow = window.matchMedia("(max-width: 1023px) and (min-height: 501px), (max-width: 1023px) and (orientation: portrait)").matches;
     const watch = new IntersectionObserver(
       (entries) => {
         // A fast scroll can report several at once; the last is where the reader is now.
@@ -200,18 +203,20 @@ export function HomeStory() {
           <Link href="/signin" className="link">Organizer sign in</Link>
         </header>
 
-        <div className="grid gap-x-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
+        <div className="home-grid grid gap-x-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
           <div data-chapter="start" className="home-chapter content-center gap-6 lg:col-start-1">
             <h1 className="home-title">
               <span>Save</span> <span>the</span> <span>date</span>
             </h1>
             <p className="max-w-[30ch] text-2xl font-bold">Invitations that feel addressed to you, with replies, seating and the whole night in one link.</p>
-            <a href="#designs" className="home-solid justify-self-start">See what it does</a>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/request" className="home-solid">Request an event</Link>
+              <a href="#designs" className="home-chip">See what it does</a>
+            </div>
             <p className="max-w-[40ch]">Got an invitation? Open the personal link your host sent you.</p>
           </div>
 
           <div ref={stage} className="home-stage lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <span aria-hidden className="home-burst" />
             <div
               ref={frame}
               tabIndex={0}
@@ -261,15 +266,15 @@ export function HomeStory() {
               <p>Choose how the headline speaks, then how everything else reads.</p>
               <div role="group" aria-label="Headline lettering" className="flex flex-wrap gap-2">
                 {(Object.keys(FONTS) as Font[]).map((f) => (
-                  <Choice key={f} data-font={f} pressed={font === f} onClick={() => { setChapter("lettering"); setFont(f); }}>
-                    <span className="poster-type">{FONTS[f]}</span>
+                  <Choice key={f} data-font={tasted ? f : undefined} pressed={font === f} onClick={() => { setChapter("lettering"); setFont(f); }}>
+                    <span className={tasted ? "poster-type" : undefined}>{FONTS[f]}</span>
                   </Choice>
                 ))}
               </div>
               <div role="group" aria-label="Text lettering" className="flex flex-wrap gap-2">
                 {(Object.keys(TEXT_FONTS) as TextFont[]).map((f) => (
                   <Choice key={f} pressed={textFont === f} onClick={() => { setChapter("lettering"); setTextFont(f); }}>
-                    <span data-text-font={f}>{TEXT_FONTS[f]}</span>
+                    <span data-text-font={tasted ? f : undefined}>{TEXT_FONTS[f]}</span>
                   </Choice>
                 ))}
               </div>
@@ -278,22 +283,19 @@ export function HomeStory() {
             <section data-chapter="replies" className="home-chapter">
               <h2>One link for each guest</h2>
               <p>Every guest is greeted by name, told their part in the night, and answers in two taps. Try the card.</p>
-              <ul className="home-list">
-                <li>Plus-ones, each with a name</li>
-                <li>Special roles, from ring bearer to musician</li>
-                <li>A reply-by date and add-to-calendar</li>
-                <li>Links emailed in batches, in your own words</li>
+              <ul aria-label="Also included" className="flex flex-wrap gap-2">
+                {["Named plus-ones", "Special roles", "Reply-by date", "Add to calendar", "Batched emails in your words"].map((item) => (
+                  <li key={item} className="home-stub">{item}</li>
+                ))}
               </ul>
             </section>
 
             <section data-chapter="sections" className="home-chapter">
               <h2>Build the page your way</h2>
               <p>Add notes, slideshows, video and music, then drag each one to where it belongs.</p>
-              <ul className="home-list">
-                <li>Format text like a document</li>
-                <li>{Object.keys(DESIGNS).length} section layouts and {Object.keys(SHAPES).length} picture shapes</li>
-                <li>YouTube video, or a small music player</li>
-              </ul>
+              <p>
+                Format the words like a document, frame them in any of {Object.keys(DESIGNS).length} layouts, cut pictures into {Object.keys(SHAPES).length} shapes, and add a YouTube video or a small music player.
+              </p>
             </section>
 
             <section data-chapter="venue" className="home-chapter">
@@ -320,7 +322,10 @@ export function HomeStory() {
           <div className="grid gap-5">
             <h2 id="end-heading" className="text-[clamp(2.75rem,8vw,5.5rem)] leading-[0.92] tracking-[-0.03em]">Your night, on one ticket</h2>
             <p className="max-w-[40ch] text-xl">Organizers sign in with a link sent by email. No password to remember.</p>
-            <Link href="/signin" className="home-solid justify-self-start">Sign in to your events</Link>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/request" className="home-solid">Request an event</Link>
+              <Link href="/signin" className="home-chip">Sign in to your events</Link>
+            </div>
           </div>
           <TearStub>
             <h2 className="mb-3 text-2xl">How it works</h2>

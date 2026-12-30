@@ -65,3 +65,52 @@ ${details ? `<p style="margin:2px 0 0;">${escape(details)}</p>` : ""}
 
   return { subject, text, html };
 }
+
+export type ReviewEmail = {
+  name: string;
+  /** "Birthday", "Wedding" and so on, and the date already formatted. */
+  type: string;
+  date: string;
+  /** The event made for them, or null if the request was turned down. */
+  approved: { event: string; link: string } | null;
+  /** Something the reviewer wanted to add. */
+  note?: string | null;
+};
+
+/** Tells someone how the review of their event request went. */
+export function reviewEmail({ name, type, date, approved, note }: ReviewEmail) {
+  const subject = approved ? "Your event is approved" : "About your event request";
+  const lines = approved
+    ? [
+        `Good news: your ${type.toLowerCase()} request for ${date} is approved.`,
+        `We've set up "${approved.event}" and made you its organizer. You can change the name, address and details whenever you like.`,
+      ]
+    : [
+        `Thank you for your ${type.toLowerCase()} request for ${date}. We can't set it up this time.`,
+        ...(note ? [note] : []),
+      ];
+  const how = "Sign in with this email address and we'll send you a link. No password needed.";
+
+  const text = [`Hi ${name},`, ...lines, ...(approved ? [`Let's get started:\n${approved.link}`, how] : [])].join("\n\n");
+
+  const font = "font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.55;";
+  const html = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(subject)}</title></head>
+<body style="margin:0;padding:0;background:#f7f5fa;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f5fa;"><tr><td align="center" style="padding:16px 8px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffb81f;color:#24122e;border-radius:10px;">
+<tr><td style="padding:28px;${font}color:#24122e;">
+<p style="margin:0 0 8px;font-weight:bold;">Hi ${escape(name)},</p>
+<h1 style="margin:0 0 16px;font-size:32px;line-height:1.15;">${escape(subject)}</h1>
+${lines.map((line) => `<p style="margin:0 0 14px;">${escape(line)}</p>`).join("\n")}
+${approved ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 16px;"><tr><td style="background:#24122e;border-radius:999px;">
+<a href="${escape(approved.link)}" style="display:inline-block;padding:14px 28px;${font}font-weight:bold;color:#f7f5fa;text-decoration:none;">Let's get started</a>
+</td></tr></table>
+<p style="margin:0;font-size:13px;">${escape(how)}</p>` : ""}
+</td></tr>
+</table>
+</td></tr></table>
+</body></html>`;
+
+  return { subject, text, html };
+}

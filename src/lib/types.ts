@@ -51,4 +51,5 @@ export type GuestRow = {
   reply: { attending: boolean; message: string | null; plusOnes: string[] } | null;
 };
 
-export type FormState = { error?: string; ok?: string };
+/** `field` names the input an error is about. */
+export type FormState = { error?: string; ok?: string; field?: string };

@@ -3,9 +3,9 @@ export function Colophon({ className = "" }: { className?: string }) {
 }
 
 /** Status text that screen readers announce. Meaning is in the words, not only the colour. */
-export function Notice({ error, ok }: { error?: string; ok?: string }) {
+export function Notice({ error, ok, id }: { error?: string; ok?: string; id?: string }) {
   return (
-    <p role="status" aria-live="polite" className={`font-bold ${error ? "text-error" : "text-success"} ${error || ok ? "notice-in" : ""}`}>
+    <p id={id} role="status" aria-live="polite" className={`font-bold ${error ? "text-error" : "text-success"} ${error || ok ? "notice-in" : ""}`}>
       {error ? `Problem: ${error}` : ok}
     </p>
   );

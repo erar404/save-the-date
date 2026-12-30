@@ -241,7 +241,7 @@ export function SeatingPlanner({ eventId, people, initial }: { eventId: string; 
       </section>
       </div>
 
-      <div className="sticky bottom-0 flex flex-wrap items-center gap-4 border-t border-edge bg-paper py-3">
+      <div className="savebar sticky bottom-0 flex flex-wrap items-center gap-4 border-t border-edge bg-paper py-3">
         <button
           type="button"
           className="btn btn-primary"

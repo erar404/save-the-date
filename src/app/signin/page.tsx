@@ -9,7 +9,8 @@ import { requestLink } from "./actions";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-export default async function SignInPage() {
+export default async function SignInPage({ searchParams }: PageProps<"/signin">) {
+  const { welcome } = await searchParams;
   const viewer = await getViewer();
   if (viewer) redirect(viewer.isWebAdmin ? "/admin" : "/events");
 
@@ -18,8 +19,10 @@ export default async function SignInPage() {
       <Link href="/" aria-label="Save the Date home" className="inline-flex min-h-11 items-center self-start text-xl">
         <Logo />
       </Link>
-      <h1 className="text-4xl">Organizer sign in</h1>
-      <p>We&apos;ll email you a link. No password needed.</p>
+      <h1 className="text-4xl">{welcome ? "Let's get started" : "Organizer sign in"}</h1>
+      <p>
+        {welcome ? "Your event is waiting. Enter the email address we wrote to and we'll send you a sign-in link." : "We'll email you a link. No password needed."}
+      </p>
       <ActionForm action={requestLink} submit="Email me a link" pendingLabel="Sending…">
         <label className="field">
           Email
