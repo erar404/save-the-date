@@ -30,7 +30,7 @@ export default async function EventLayout({ children, params }: LayoutProps<"/ev
       <div className="flex min-w-0 items-start gap-3">
         <span {...colourProps(event)} aria-hidden className="mt-2 size-5 shrink-0 rounded-sm border border-edge bg-event" />
         <div className="min-w-0">
-          <h1 className="text-3xl">{event.name}</h1>
+          <h1 className="text-2xl sm:text-3xl">{event.name}</h1>
           <p className="hint">
             {formatDate(event.event_date)}.{" "}
             {event.status === "published" ? "Published." : event.status === "draft" ? "Draft: guest links are blank until you publish." : "Cancelled."}

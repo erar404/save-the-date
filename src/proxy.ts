@@ -22,4 +22,6 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/admin/:path*", "/events/:path*"] };
+// Every page that reads the session belongs here. A page renders too late to save a renewed one,
+// so reading it elsewhere would use up the refresh token and sign the person out.
+export const config = { matcher: ["/admin/:path*", "/events/:path*", "/signin"] };

@@ -116,7 +116,7 @@ export function Editor({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_26rem]">
-      <div role="group" aria-label="View" className="flex flex-wrap gap-2 lg:hidden">
+      <div role="group" aria-label="View" className="grid grid-cols-2 gap-2 lg:hidden">
         {(["edit", "preview"] as const).map((v) => (
           <button key={v} type="button" aria-pressed={view === v} className={`btn ${view === v ? "btn-primary" : "btn-secondary"}`} onClick={() => setView(v)}>
             {v === "edit" ? "Edit" : "Preview"}
@@ -266,7 +266,7 @@ export function Editor({
       <Decorations eventId={event.id} photos={decor} />
       {/* Stays in reach however far down the form the organizer is. */}
       <div className="savebar sticky bottom-0 z-10 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-edge bg-paper py-3">
-        <button type="submit" form="invitation" className="btn btn-primary" disabled={pending} aria-busy={pending}>
+        <button type="submit" form="invitation" className="btn btn-primary max-sm:w-full" disabled={pending} aria-busy={pending}>
           {pending ? "Saving…" : "Save changes"}
         </button>
         {dirty ? <p className="font-bold">You have unsaved changes.</p> : <Notice ok={state.ok} />}

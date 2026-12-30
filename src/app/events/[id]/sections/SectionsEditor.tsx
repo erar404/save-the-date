@@ -348,9 +348,9 @@ export function SectionsEditor({
 
   return (
     <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_26rem]">
-      <div role="group" aria-label="Show" className="flex flex-wrap gap-2 lg:hidden">
+      <div role="group" aria-label="Show" className="grid grid-cols-2 gap-2 lg:hidden">
         {(["edit", "preview"] as const).map((v) => (
-          <button key={v} type="button" className="chip capitalize" aria-pressed={view === v} onClick={() => setView(v)}>{v}</button>
+          <button key={v} type="button" className="chip justify-center capitalize" aria-pressed={view === v} onClick={() => setView(v)}>{v}</button>
         ))}
       </div>
       <div className={`min-w-0 content-start gap-6 lg:col-start-1 lg:row-start-1 lg:grid ${view === "edit" ? "grid" : "hidden"}`}>

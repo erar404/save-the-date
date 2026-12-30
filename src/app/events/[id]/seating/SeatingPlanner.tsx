@@ -244,7 +244,7 @@ export function SeatingPlanner({ eventId, people, initial }: { eventId: string; 
       <div className="savebar sticky bottom-0 flex flex-wrap items-center gap-4 border-t border-edge bg-paper py-3">
         <button
           type="button"
-          className="btn btn-primary"
+          className="btn btn-primary max-sm:w-full"
           disabled={saving}
           aria-busy={saving}
           onClick={() =>

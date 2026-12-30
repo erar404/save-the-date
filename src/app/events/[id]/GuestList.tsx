@@ -65,7 +65,7 @@ function Confirmed({ label, name, question, run }: { label: string; name?: strin
 }
 
 /** On narrow screens each row stacks, and every cell names itself. */
-const CELL = "px-3 py-2 align-top max-md:grid max-md:grid-cols-[7rem_minmax(0,1fr)] max-md:gap-2 max-md:px-0 max-md:py-1 max-md:before:font-bold max-md:before:content-[attr(data-label)]";
+const CELL = "px-3 py-2 align-top max-md:block max-md:px-0 max-md:py-1 max-md:before:block max-md:before:text-sm max-md:before:text-soft-plum max-md:before:content-[attr(data-label)]";
 
 function Row({ eventId, guest, link, canEmail, roles }: { eventId: string; guest: GuestRow; link: string; canEmail: boolean; roles: string[] }) {
   const [copied, setCopied] = useState<FormState>({});
@@ -75,12 +75,12 @@ function Row({ eventId, guest, link, canEmail, roles }: { eventId: string; guest
 
   return (
     <>
-      <tr role="row" className="border-b border-edge max-md:block max-md:py-2">
-        <th role="rowheader" scope="row" className="px-3 py-2 text-left align-top break-words max-md:block max-md:px-0">
+      <tr role="row" className="border-b border-edge max-md:grid max-md:grid-cols-2 max-md:gap-x-3 max-md:py-3">
+        <th role="rowheader" scope="row" className="px-3 py-2 text-left align-top break-words max-md:col-span-2 max-md:px-0 max-md:py-0 max-md:text-lg">
           {guest.name}
           {guest.email && <span className="hint block break-all">{guest.email}</span>}
         </th>
-        <td role="cell" data-label="Role" className={CELL}>
+        <td role="cell" data-label="Role" className={`${CELL} ${guest.special_role ? "" : "max-md:hidden"}`}>
           <span className={guest.special_role ? "font-bold break-words" : "text-soft-plum"}>{guest.special_role ?? "None"}</span>
         </td>
         <td role="cell" data-label="Reply" className={CELL}>
@@ -106,7 +106,7 @@ function Row({ eventId, guest, link, canEmail, roles }: { eventId: string; guest
               : "Not yet"}
           </span>
         </td>
-        <td role="cell" className="px-3 py-1 align-top max-md:block max-md:px-0">
+        <td role="cell" className="px-3 py-1 align-top max-md:col-span-2 max-md:px-0">
           <div className="flex flex-wrap items-center gap-x-4 md:flex-nowrap md:whitespace-nowrap">
             <button
               type="button"
@@ -191,7 +191,7 @@ function BulkEmail({ eventId, pending }: { eventId: string; pending: number }) {
     });
 
   return (
-    <div className="grid gap-2">
+    <div className="grid gap-2 max-sm:col-span-2">
       {sending ? (
         <Busy label={progress} />
       ) : (
@@ -323,15 +323,15 @@ export function GuestList({
           : `${coming.length + extra} coming, including ${extra} ${extra === 1 ? "plus-one" : "plus-ones"}. ${waiting} ${waiting === 1 ? "guest hasn't" : "guests haven't"} replied.`}
       </p>
 
-      <div className="flex flex-wrap items-start gap-3">
-        <details className="open:w-full" open={adding} onToggle={(e) => setAdding(e.currentTarget.open)}>
-          <summary className="btn btn-primary">Add a guest</summary>
+      <div className="flex flex-wrap items-start gap-3 max-sm:grid max-sm:grid-cols-2 max-sm:[&>a]:justify-center">
+        <details className="open:w-full max-sm:open:col-span-2" open={adding} onToggle={(e) => setAdding(e.currentTarget.open)}>
+          <summary className="btn btn-primary max-sm:w-full">Add a guest</summary>
           <ActionForm action={addGuest.bind(null, eventId)} submit="Add guest" className="grid gap-3 py-3">
             <GuestFields roles={roles} />
           </ActionForm>
         </details>
-        <details className="open:w-full">
-          <summary className="btn btn-secondary">Import a list</summary>
+        <details className="open:w-full max-sm:open:col-span-2">
+          <summary className="btn btn-secondary max-sm:w-full">Import a list</summary>
           <Importer eventId={eventId} existing={guests} />
         </details>
         {guests.length > 0 && <a className="btn btn-secondary" href={`/events/${eventId}/export`}>Export CSV</a>}

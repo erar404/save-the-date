@@ -330,10 +330,12 @@ export function HomeStory() {
           </div>
           <TearStub>
             <h2 className="mb-3 text-2xl">How it works</h2>
-            <ol className="grid list-decimal gap-3 pl-6 text-xl marker:font-display marker:font-extrabold">
-              <li>Your host makes an invitation for one night.</li>
-              <li>You get a link with your name on it.</li>
-              <li>You say if you can make it, and who you are bringing.</li>
+            <ol className="grid list-decimal gap-2 pl-6 text-lg marker:font-display marker:font-extrabold">
+              <li>Request an event. We review it and email you the answer.</li>
+              <li>Once approved, sign in with your email and design the invitation.</li>
+              <li>Add your guests and send each one a personal link.</li>
+              <li>Guests reply, naming anyone they are bringing.</li>
+              <li>Set up tables and seat everyone who is coming.</li>
             </ol>
           </TearStub>
         </section>
