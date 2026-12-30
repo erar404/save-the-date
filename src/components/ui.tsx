@@ -1,5 +1,13 @@
 export function Colophon({ className = "" }: { className?: string }) {
-  return <p className={`text-sm font-bold ${className}`}>made by ERAR404</p>;
+  return (
+    <p className={`text-sm font-bold ${className}`}>
+      made by{" "}
+      {/* No referrer: a guest's address holds their personal code. */}
+      <a href="https://erar-portfolio.vercel.app/" rel="noreferrer" className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-3 hover:decoration-[3px]">
+        ERAR404
+      </a>
+    </p>
+  );
 }
 
 /** Status text that screen readers announce. Meaning is in the words, not only the colour. */

@@ -50,12 +50,19 @@ export function FloorView({
                   data-taken={who ? "" : undefined}
                   aria-pressed={!!who && who.key === picked?.key}
                   aria-label={label}
-                  title={label}
                   // Rounded, so the server and the browser write the same numbers.
                   style={{ left: `${(50 + 40 * Math.cos(angle)).toFixed(2)}%`, top: `${(50 + 40 * Math.sin(angle)).toFixed(2)}%` }}
                   onClick={() => onSeat(table, seat, who)}
+                  // Escape puts the name away without moving focus.
+                  onKeyDown={(e) => e.key === "Escape" && e.currentTarget.setAttribute("data-quiet", "")}
+                  onBlur={(e) => e.currentTarget.removeAttribute("data-quiet")}
+                  onPointerLeave={(e) => e.currentTarget.removeAttribute("data-quiet")}
                 >
                   {who ? initials(who.name) : seat}
+                  {/* Chairs on either side open their name inwards, so it stays on screen. */}
+                  <span aria-hidden className="seat-name" data-side={Math.cos(angle) < -0.3 ? "left" : Math.cos(angle) > 0.3 ? "right" : undefined}>
+                    {who ? who.name : "Empty"}
+                  </span>
                 </button>
               );
             })}

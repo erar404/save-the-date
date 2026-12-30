@@ -58,6 +58,7 @@ function Floor({ seated }: { seated: boolean }) {
                 return (
                   <span key={i} aria-hidden className="floor-chair" data-taken={seated || undefined} style={{ "--i": i, "--n": n } as React.CSSProperties}>
                     {seated ? PEOPLE[n][0] : ""}
+                    <span className="seat-name">{seated ? PEOPLE[n] : "Empty"}</span>
                   </span>
                 );
               })}

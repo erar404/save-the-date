@@ -639,6 +639,43 @@
     font-size: 0.8125rem;
     font-weight: 700;
   }
+  /* Who is in a chair, shown over it on hover or keyboard focus. */
+  .seat-name {
+    position: absolute;
+    bottom: calc(100% + 2px);
+    left: 50%;
+    z-index: 1;
+    display: none;
+    width: max-content;
+    max-width: 11rem;
+    translate: -50% 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-plum-ink);
+    color: var(--color-paper);
+    padding: 0.25rem 0.6rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    box-shadow: 0 0 0 2px var(--color-paper);
+  }
+  .seat-name[data-side="left"] {
+    left: 0;
+    translate: none;
+  }
+  .seat-name[data-side="right"] {
+    right: 0;
+    left: auto;
+    translate: none;
+  }
+  :is(.floor-seat, .floor-chair):is(:hover, :focus-visible):not([data-quiet]) {
+    z-index: 5;
+  }
+  :is(.floor-seat, .floor-chair):is(:hover, :focus-visible):not([data-quiet]) > .seat-name {
+    display: block;
+  }
   .floor-seat[data-taken] {
     border: 2px solid var(--color-plum-ink);
     background: var(--color-plum-ink);
