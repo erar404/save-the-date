@@ -58,7 +58,7 @@ export function FloorView({
                   onBlur={(e) => e.currentTarget.removeAttribute("data-quiet")}
                   onPointerLeave={(e) => e.currentTarget.removeAttribute("data-quiet")}
                 >
-                  {who ? initials(who.name) : seat}
+                  {who ? initials(who.name) : seat}{" "}
                   {/* Chairs on either side open their name inwards, so it stays on screen. */}
                   <span aria-hidden className="seat-name" data-side={Math.cos(angle) < -0.3 ? "left" : Math.cos(angle) > 0.3 ? "right" : undefined}>
                     {who ? who.name : "Empty"}

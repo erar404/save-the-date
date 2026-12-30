@@ -204,7 +204,7 @@ function BulkEmail({ eventId, pending }: { eventId: string; pending: number }) {
                 <button type="button" className="btn btn-secondary" onClick={() => setAsking(false)}>Cancel</button>
               </>
             ) : (
-              <button type="button" className="btn btn-secondary" onClick={() => setAsking(true)}>
+              <button type="button" className="btn btn-secondary max-sm:w-full" onClick={() => setAsking(true)}>
                 Email everyone not yet sent ({pending})
               </button>
             )}
