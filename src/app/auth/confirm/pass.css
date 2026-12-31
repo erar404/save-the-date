@@ -1,0 +1,91 @@
+/* The backstage pass on the page a sign-in link opens. Flat ink and a perforation, no shadows. */
+.pass {
+  animation: pass-in 450ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Each half has a punched notch at both ends of the tear line. */
+.pass-top,
+.pass-foot {
+  --notch: 14px;
+  mask:
+    radial-gradient(var(--notch) at 0 var(--edge), #0000 96%, #000) left / 51% 100% no-repeat,
+    radial-gradient(var(--notch) at 100% var(--edge), #0000 96%, #000) right / 51% 100% no-repeat;
+}
+
+.pass-top {
+  --edge: 100%;
+  position: relative;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--color-marigold);
+  padding: 1.75rem 1.5rem 2rem;
+  text-align: center;
+  transform-origin: 0 100%;
+  transition:
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 250ms ease-out;
+}
+
+.pass-foot {
+  --edge: 0;
+  display: grid;
+  gap: 0.5rem;
+  border-top: 3px dashed var(--color-edge);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background: var(--color-mist);
+  padding: 1.5rem;
+}
+
+/* Reaching for the button loosens the stub; signing in tears it off. */
+.pass[data-state="ready"]:has(button:hover, button:focus-visible) .pass-top {
+  transform: rotate(-1.5deg);
+}
+.pass[data-state="torn"] .pass-top {
+  transform-origin: 50% 100%;
+  transform: translateY(-0.6rem) rotate(-4deg);
+}
+
+.pass[data-state="expired"] .pass-top {
+  background: var(--color-mist);
+  padding-bottom: 5rem;
+}
+.pass-stamp {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.25rem;
+  color: var(--color-error);
+}
+
+.pass-mark {
+  width: 4rem;
+  height: 4rem;
+  rotate: -6deg;
+}
+
+/* A little confetti caught on the ticket. */
+.pass-bit {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: 0.55rem;
+  height: var(--h, 0.55rem);
+  border-radius: var(--r, 999px);
+  background: var(--c);
+  rotate: var(--turn, 0deg);
+  animation: i-bob 3.6s ease-in-out var(--late, 0s) infinite;
+}
+.pass-bit:nth-of-type(3) { --x: 12%; --y: 18%; --c: var(--color-cobalt); }
+.pass-bit:nth-of-type(4) { --x: 9%; --y: 40%; --c: var(--color-plum-ink); --h: 1.1rem; --r: 2px; --turn: 35deg; --late: 0.6s; }
+.pass-bit:nth-of-type(5) { --x: 9%; --y: 72%; --c: var(--color-tomato); --late: 1.2s; }
+.pass-bit:nth-of-type(6) { --x: 84%; --y: 14%; --c: var(--color-tomato); --h: 1.1rem; --r: 2px; --turn: -40deg; --late: 0.3s; }
+.pass-bit:nth-of-type(7) { --x: 76%; --y: 42%; --c: var(--color-paper); --late: 0.9s; }
+.pass-bit:nth-of-type(8) { --x: 89%; --y: 66%; --c: var(--color-cobalt); --late: 1.5s; }
+.pass[data-state="expired"] .pass-bit {
+  display: none;
+}
+
+@keyframes pass-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) rotate(-3deg);
+  }
+}

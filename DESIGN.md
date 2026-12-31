@@ -226,6 +226,9 @@ A list, not a metrics dashboard. One plain sentence summarises it ("42 coming, i
 ### Organizer Controls
 Numbers have a minus and a plus button. Common answers (roles, reply-by dates, email placeholders) are tappable chips, and anything else can still be typed. File boxes are large dashed drop areas. An address box shows the site's name joined to the part being typed.
 
+### Sign-in Pass
+The page a sign-in link opens shows an admit-one ticket holding the Sign in button. It drops in, loosens when the button is reached for, tears off while signing in, and turns grey with an Expired stamp when the link is spent, offering a new one.
+
 ### Finding the Way
 The event header lists what is left before guests have their links and marks the next step; it goes once everything is done. Long forms have a jump bar at the top and keep Save pinned at the bottom.
 
